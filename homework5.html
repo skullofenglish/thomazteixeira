@@ -469,20 +469,20 @@
       <button class="q-btn active" data-q="0" onclick="openQuest(0)">1. Code Breaker</button>
       <button class="q-btn" data-q="1" onclick="openQuest(1)">2. Pair Link</button>
       <button class="q-btn" data-q="2" onclick="openQuest(2)">3. Routine Radar</button>
-      <button class="q-btn" data-q="3" onclick="openQuest(3)">4. Family &amp; School</button>
+      <button class="q-btn" data-q="3" onclick="openQuest(3)">4. What &amp; Who</button>
       <button class="q-btn" data-q="4" onclick="openQuest(4)">5. Have You Got...?</button>
       <button class="q-btn" data-q="5" onclick="openQuest(5)">6. Like / Don't Like</button>
       <button class="q-btn" data-q="6" onclick="openQuest(6)">7. Quick Reflex</button>
       <button class="q-btn" data-q="7" onclick="openQuest(7)">8. Boss Challenge</button>
     </nav>
 
-    <!-- QUEST 1: CODE BREAKER (Slash decoder for I / You + don't) -->
+    <!-- QUEST 1: CODE BREAKER (Scrambled slash blocks to decode) -->
     <section class="quest-panel active" id="quest-0">
       <span class="q-tag">Quest 1 · Code Breaker</span>
-      <h2>Decode the Slash Sentence!</h2>
-      <p class="q-sub">Pick the clean, natural sentence from the slash code.</p>
+      <h2>Unscramble &amp; Decode the Slash Blocks!</h2>
+      <p class="q-sub">The blocks are mixed up! Put them in the right English order.</p>
       <div class="solved-example">
-        <strong>Solved Example:</strong> <code>I / don't go / to school / on Sunday.</code> → <strong>I don't go to school on Sunday.</strong>
+        <strong>Solved Example:</strong> <code>on Sunday. / don't go / I / to school</code> → <strong>I don't go to school on Sunday.</strong>
       </div>
       <div class="stage-box">
         <div id="q1-step" style="color: var(--gold); font-weight: 800; margin-bottom: 6px;">Code 1 of 4</div>
@@ -496,13 +496,13 @@
       </div>
     </section>
 
-    <!-- QUEST 2: PAIR LINK (Interactive two-column matching) -->
+    <!-- QUEST 2: PAIR LINK (Genuinely scrambled on both sides) -->
     <section class="quest-panel" id="quest-1">
       <span class="q-tag">Quest 2 · Pair Link</span>
       <h2>Link Left to Right!</h2>
       <p class="q-sub">Tap a card on the left, then tap its matching card on the right.</p>
       <div class="solved-example">
-        <strong>Solved Example:</strong> <code>His name is Bob.</code> ↔ <code>He is the dad.</code>
+        <strong>Solved Example:</strong> <code>Her name is Helen.</code> ↔ <code>She is the mum.</code>
       </div>
       <div class="stage-box">
         <div class="match-cols">
@@ -511,12 +511,12 @@
         </div>
         <div class="feedback" id="q2-fb"></div>
         <div class="footer-nav">
-          <button class="btn" onclick="renderQ2()">Reset Pairs</button>
+          <button class="btn" onclick="renderQ2()">Shuffle Pairs</button>
         </div>
       </div>
     </section>
 
-    <!-- QUEST 3: ROUTINE RADAR (Select ALL valid sentences) -->
+    <!-- QUEST 3: ROUTINE RADAR -->
     <section class="quest-panel" id="quest-2">
       <span class="q-tag">Quest 3 · Routine Radar</span>
       <h2>Scan &amp; Select ALL Correct Sentences!</h2>
@@ -534,20 +534,20 @@
       </div>
     </section>
 
-    <!-- QUEST 4: FAMILY & SCHOOL VISUAL MIX -->
+    <!-- QUEST 4: WHAT IS THIS? & WHO IS THIS? -->
     <section class="quest-panel" id="quest-3">
       <span class="q-tag">Quest 4 · Full Review</span>
-      <h2>Family &amp; School Objects Mix</h2>
-      <p class="q-sub">Review family introductions and school objects from earlier lessons.</p>
+      <h2>What Is This? &amp; Who Is This?</h2>
+      <p class="q-sub">Answer the question about the picture using named characters or school items.</p>
       <div class="solved-example">
-        <strong>Solved Example:</strong> Photo of a blue eraser → <strong>It's a blue eraser.</strong>
+        <strong>Solved Example:</strong> <code>Who is this?</code> (Helen) → <strong>Her name is Helen. She is the mum.</strong>
       </div>
       <div class="stage-box">
         <div class="visual-row">
           <img id="q4-img" src="images/red_pencil.jpg" alt="Review item" />
           <div style="flex: 1; min-width: 220px;">
             <div id="q4-step" style="color: var(--gold); font-weight: 800; margin-bottom: 4px;">Round 1 of 4</div>
-            <p id="q4-prompt" style="font-size: 1.05rem; font-weight: 700;"></p>
+            <p id="q4-prompt" style="font-size: 1.15rem; font-weight: 800;"></p>
           </div>
         </div>
         <div class="grid-2" id="q4-opts"></div>
@@ -559,13 +559,13 @@
       </div>
     </section>
 
-    <!-- QUEST 5: HAVE YOU GOT...? DIALOGUE -->
+    <!-- QUEST 5: HAVE YOU GOT...? (Yes, I have. / No, I don't.) -->
     <section class="quest-panel" id="quest-4">
       <span class="q-tag">Quest 5 · Dialogue Booster</span>
       <h2>Have You Got...? Short Answers</h2>
-      <p class="q-sub">Match the question with the right answer or build the question.</p>
+      <p class="q-sub">Choose the right short answer (<strong>Yes, I have.</strong> / <strong>No, I don't.</strong>) or question.</p>
       <div class="solved-example">
-        <strong>Solved Example:</strong> <code>"Have you got a brother?"</code> → <code>"Yes, I have."</code> / <code>"No, I haven't."</code>
+        <strong>Solved Example:</strong> <code>"Have you got a brother?"</code> → <code>"Yes, I have."</code> / <code>"No, I don't."</code>
       </div>
       <div class="stage-box">
         <div id="q5-step" style="color: var(--gold); font-weight: 800; margin-bottom: 6px;">Challenge 1 of 4</div>
@@ -648,7 +648,7 @@
           <strong>3. Family Q&amp;A:</strong>
           <select id="b-3">
             <option value="Have you got a sister? Yes, I have.">Have you got a sister? Yes, I have.</option>
-            <option value="Have you got a sister? No, I haven't.">Have you got a sister? No, I haven't.</option>
+            <option value="Have you got a sister? No, I don't.">Have you got a sister? No, I don't.</option>
           </select>
         </div>
         <div style="margin-top: 14px;">
@@ -670,7 +670,7 @@
   </aside>
 
   <script>
-    const STORAGE_KEY = "thomaz_hw5_arcade_v1";
+    const STORAGE_KEY = "thomaz_hw5_arcade_v2";
     const state = {
       xp: 0,
       streak: 0,
@@ -759,12 +759,32 @@
       persist();
     }
 
-    /* QUEST 1: CODE BREAKER */
+    /* QUEST 1: CODE BREAKER (Mixed-up slash blocks) */
     const q1Data = [
-      { id: "q1-0", code: "You / don't go / to school / on Saturday.", opts: ["You don't go to school on Saturday.", "You no go to school Saturday.", "Don't you go school on Saturday."], correct: 0 },
-      { id: "q1-1", code: "I / like / video games / and pizza.", opts: ["Like I video games and pizza.", "I like video games and pizza.", "I don't like video games and pizza."], correct: 1 },
-      { id: "q1-2", code: "Her name / is Helen. / She / is the mum.", opts: ["Her name is Helen. She is the mum.", "His name is Helen. She is the mum.", "Her name Helen is. The mum is she."], correct: 0 },
-      { id: "q1-3", code: "Have / you got / a big sister?", opts: ["You got have a big sister?", "Have you got a big sister?", "I've got a big sister?"], correct: 1 }
+      {
+        id: "q1-0",
+        code: "on Saturday. / You / don't go / to school",
+        opts: ["You no go to school Saturday.", "You don't go to school on Saturday.", "Don't you go school on Saturday."],
+        correct: 1
+      },
+      {
+        id: "q1-1",
+        code: "and pizza. / I / video games / like",
+        opts: ["I like video games and pizza.", "Like I video games and pizza.", "I don't like video games and pizza."],
+        correct: 0
+      },
+      {
+        id: "q1-2",
+        code: "the mum. / She / Her name / is / is Helen.",
+        opts: ["His name is Helen. She is the mum.", "Her name Helen is. The mum is she.", "Her name is Helen. She is the mum."],
+        correct: 2
+      },
+      {
+        id: "q1-3",
+        code: "got / Have / a big sister? / you",
+        opts: ["Have you got a big sister?", "You got have a big sister?", "I've got a big sister?"],
+        correct: 0
+      }
     ];
     let q1Idx = 0;
     function renderQ1() {
@@ -787,11 +807,11 @@
     }
     function stepQ1(d) { q1Idx = (q1Idx + d + q1Data.length) % q1Data.length; renderQ1(); }
 
-    /* QUEST 2: PAIR LINK */
+    /* QUEST 2: PAIR LINK (Genuinely scrambled order on both columns) */
     const q2Pairs = [
       { id: "p0", left: "His name is Dash.", right: "He is the brother." },
       { id: "p1", left: "I don't go to school...", right: "...on Sunday." },
-      { id: "p2", left: "Have you got a grandma?", right: "Yes, I have." },
+      { id: "p2", left: "Have you got a grandma?", right: "No, I don't." },
       { id: "p3", left: "I don't like...", right: "...broccoli." }
     ];
     let selLeft = null;
@@ -805,9 +825,10 @@
       leftBox.innerHTML = "";
       rightBox.innerHTML = "";
 
-      const rightShuffled = [...q2Pairs].sort(() => Math.random() - 0.5);
+      const leftOrdered = [q2Pairs[2], q2Pairs[0], q2Pairs[3], q2Pairs[1]];
+      const rightOrdered = [q2Pairs[1], q2Pairs[3], q2Pairs[2], q2Pairs[0]];
 
-      q2Pairs.forEach(pair => {
+      leftOrdered.forEach(pair => {
         const btn = document.createElement("button");
         btn.className = "match-tile";
         btn.textContent = pair.left;
@@ -820,7 +841,7 @@
         leftBox.appendChild(btn);
       });
 
-      rightShuffled.forEach(pair => {
+      rightOrdered.forEach(pair => {
         const btn = document.createElement("button");
         btn.className = "match-tile";
         btn.textContent = pair.right;
@@ -873,12 +894,12 @@
       else failItem("q3-fb", "Check the glitched cards (no like / not go) and valid ones.");
     }
 
-    /* QUEST 4: FAMILY & SCHOOL REVIEW */
+    /* QUEST 4: WHAT IS THIS? & WHO IS THIS? (Named characters + school objects) */
     const q4Data = [
-      { id: "q4-0", img: "images/red_pencil.jpg", prompt: "Identify this school item:", opts: ["It's a red pencil.", "It's a blue eraser.", "She is the mum."], correct: 0 },
-      { id: "q4-1", img: "images/blue_eraser.jpg", prompt: "Identify this school item:", opts: ["It's a ruler.", "It's a blue eraser.", "His name is Bob."], correct: 1 },
-      { id: "q4-2", img: "images/grandad.jpg", prompt: "Introduce this family member:", opts: ["His name is Granddad. He is the granddad.", "It's a book.", "No, I haven't."], correct: 0 },
-      { id: "q4-3", img: "images/jack_jack.jpg", prompt: "Introduce this family member:", opts: ["Her name is Helen.", "His name is Jack-Jack. He is the baby brother.", "It's a pencil case."], correct: 1 }
+      { id: "q4-0", img: "images/red_pencil.jpg", prompt: "What is this?", opts: ["It's a red pencil.", "It's a blue eraser.", "Her name is Helen. She is the mum."], correct: 0 },
+      { id: "q4-1", img: "images/blue_eraser.jpg", prompt: "What is this?", opts: ["It's a ruler.", "It's a blue eraser.", "His name is Bob. He is the dad."], correct: 1 },
+      { id: "q4-2", img: "images/bob.jpeg", prompt: "Who is this?", opts: ["His name is Bob. He is the dad.", "It's a book.", "No, I don't."], correct: 0 },
+      { id: "q4-3", img: "images/jack_jack.jpg", prompt: "Who is this?", opts: ["Her name is Violet. She is the big sister.", "His name is Jack-Jack. He is the baby brother.", "It's a pencil case."], correct: 1 }
     ];
     let q4Idx = 0;
     function renderQ4() {
@@ -902,12 +923,12 @@
     }
     function stepQ4(d) { q4Idx = (q4Idx + d + q4Data.length) % q4Data.length; renderQ4(); }
 
-    /* QUEST 5: HAVE YOU GOT...? */
+    /* QUEST 5: HAVE YOU GOT...? (Yes, I have. / No, I don't.) */
     const q5Data = [
       { id: "q5-0", prompt: 'Question: "Have you got a brother?" (Answer YES)', opts: ["Yes, I have.", "Yes, it is.", "I don't go."], correct: 0 },
-      { id: "q5-1", prompt: 'Question: "Have you got a sister?" (Answer NO)', opts: ["No, it isn't.", "No, I haven't.", "I like pizza."], correct: 1 },
-      { id: "q5-2", prompt: 'Ask a friend if they have a grandma:', opts: ["Have you got a grandma?", "Her name is grandma.", "You go to grandma."], correct: 0 },
-      { id: "q5-3", prompt: 'Ask a friend if they have a granddad:', opts: ["I've got a granddad?", "Have you got a granddad?", "Is it a granddad?"], correct: 1 }
+      { id: "q5-1", prompt: 'Question: "Have you got a sister?" (Answer NO)', opts: ["No, it isn't.", "No, I don't.", "I like pizza."], correct: 1 },
+      { id: "q5-2", prompt: 'Ask a friend if they have a grandma:', opts: ["Have you got a grandma?", "Her name is Helen.", "You go to school."], correct: 0 },
+      { id: "q5-3", prompt: 'Ask a friend if they have a granddad:', opts: ["I've got a granddad?", "Have you got a granddad?", "What is this?"], correct: 1 }
     ];
     let q5Idx = 0;
     function renderQ5() {
@@ -934,7 +955,7 @@
     const q6Data = [
       { id: "q6-0", clue: "🎮 😄", opts: ["I like video games.", "I don't like video games.", "I go to video games."], correct: 0 },
       { id: "q6-1", clue: "🥦 😖", opts: ["I like broccoli.", "I don't like broccoli.", "Have you got broccoli?"], correct: 1 },
-      { id: "q6-2", clue: "🍕 😋", opts: ["I don't like pizza.", "Her name is pizza.", "I like pizza."], correct: 2 },
+      { id: "q6-2", clue: "🍕 😋", opts: ["I don't like pizza.", "Her name is Helen.", "I like pizza."], correct: 2 },
       { id: "q6-3", clue: "⏰ 😴 (waking up early)", opts: ["I don't like waking up early.", "I like waking up early.", "It's a ruler."], correct: 0 }
     ];
     let q6Idx = 0;
