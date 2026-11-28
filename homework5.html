@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Homework 5: Arcade Review &amp; Routine Quest (Thomaz | A1)</title>
+  <style>
+    :root {
+      --bg: #070d1a;
+      --card: #131d31;
+      --card-2: #1b2944;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #fb7185;
+      --accent-2: #38bdf8;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --gold: #facc15;
+      --purple: #a78bfa;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 72%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 16px 68px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    /* HUD */
+    .hud {
+      background: rgba(19, 29, 49, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: 1.6fr repeat(3, 1fr);
+      gap: 10px;
+      align-items: center;
+      position: sticky;
+      top: 8px;
+      z-index: 25;
+      backdrop-filter: blur(8px);
+    }
+
+    .hud h1 {
+      font-size: 1.15rem;
+      color: var(--accent-2);
+    }
+
+    .hud p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .stat-pill {
+      background: var(--card-2);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .stat-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-top: 2px;
+    }
+
+    .xp-track {
+      grid-column: 1 / -1;
+      background: #090f1d;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .xp-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-2), var(--purple), var(--gold));
+      transition: width 0.3s ease;
+    }
+
+    /* Quest Tabs */
+    .quest-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .q-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.16s ease;
+    }
+
+    .q-btn:hover {
+      border-color: var(--accent-2);
+    }
+
+    .q-btn.active {
+      background: var(--accent-2);
+      color: #070d1a;
+      border-color: var(--accent-2);
+    }
+
+    .q-btn.cleared {
+      border-color: var(--ok);
+      box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.35);
+    }
+
+    /* Quest Panel */
+    .quest-panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 22px;
+    }
+
+    .quest-panel.active {
+      display: block;
+    }
+
+    .q-tag {
+      display: inline-block;
+      background: rgba(167, 139, 250, 0.18);
+      color: var(--purple);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    .quest-panel h2 {
+      font-size: 1.25rem;
+      margin-bottom: 4px;
+    }
+
+    .q-sub {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 14px;
+    }
+
+    .solved-example {
+      background: rgba(250, 204, 21, 0.11);
+      border-left: 4px solid var(--gold);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      color: #fef9c3;
+    }
+
+    .solved-example strong {
+      color: var(--gold);
+    }
+
+    .stage-box {
+      background: var(--card-2);
+      border-radius: 14px;
+      padding: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .visual-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .visual-row img {
+      width: 195px;
+      height: 165px;
+      object-fit: contain;
+      object-position: center top;
+      background: #080d18;
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .choice-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 11px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.14s ease;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--accent-2);
+      transform: translateY(-1px);
+    }
+
+    /* Cipher / Code Breaker */
+    .cipher-display {
+      background: #090f1d;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--accent-2);
+      margin-bottom: 12px;
+      letter-spacing: 0.02em;
+    }
+
+    /* Match Pairs */
+    .match-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .match-tile {
+      background: var(--card);
+      color: var(--text);
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      border-radius: 11px;
+      padding: 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .match-tile.selected {
+      border-color: var(--gold);
+      background: rgba(250, 204, 21, 0.14);
+    }
+
+    .match-tile.matched {
+      border-color: var(--ok);
+      background: rgba(34, 197, 94, 0.18);
+      color: #bbf7d0;
+      cursor: default;
+    }
+
+    /* Radar / Combo Checkboxes */
+    .radar-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .radar-card {
+      background: var(--card);
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .radar-card.picked {
+      border-color: var(--accent-2);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    /* Final Boss Profile */
+    .boss-row {
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .boss-row select {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .feedback {
+      min-height: 26px;
+      font-weight: 800;
+      margin-top: 12px;
+      font-size: 0.95rem;
+    }
+
+    .ok { color: var(--ok); }
+    .bad { color: var(--bad); }
+
+    .footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 10px 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      border-color: var(--accent-2);
+    }
+
+    .btn.primary {
+      background: var(--accent-2);
+      color: #070d1a;
+      border: none;
+    }
+
+    .btn.gold {
+      background: var(--gold);
+      color: #070d1a;
+      border: none;
+    }
+
+    /* Discrete Teacher Trigger */
+    .stealth-trigger {
+      position: fixed;
+      right: 10px;
+      bottom: 8px;
+      background: transparent;
+      border: none;
+      color: rgba(203, 213, 225, 0.18);
+      font-size: 14px;
+      letter-spacing: 2px;
+      cursor: pointer;
+      z-index: 90;
+      padding: 4px 6px;
+    }
+
+    .teacher-drawer {
+      display: none;
+      position: fixed;
+      right: 14px;
+      bottom: 38px;
+      width: 340px;
+      max-width: calc(100vw - 28px);
+      max-height: 70vh;
+      overflow-y: auto;
+      background: #090f1d;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 14px;
+      padding: 14px;
+      z-index: 95;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
+      font-size: 0.82rem;
+    }
+
+    .teacher-drawer.open {
+      display: block;
+    }
+
+    .log-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .log-list li {
+      background: #131d31;
+      padding: 6px 8px;
+      border-radius: 6px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 780px) {
+      .hud { grid-template-columns: 1fr 1fr; }
+      .match-cols { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Arcade HUD -->
+    <header class="hud">
+      <div>
+        <h1>Homework 5 · Arcade Review &amp; Routine Quest</h1>
+        <p>Player: <strong>Thomaz</strong> (A1) · Streak multiplies XP!</p>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-label">XP Score</div>
+        <div class="stat-val" id="xp-val">0 XP</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-label">Streak</div>
+        <div class="stat-val" id="streak-val">0🔥</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-label">Quests</div>
+        <div class="stat-val" id="quests-val">0 / 8</div>
+      </div>
+      <div class="xp-track">
+        <div class="xp-fill" id="xp-fill"></div>
+      </div>
+    </header>
+
+    <!-- 8 Gamified Quests -->
+    <nav class="quest-nav" id="quest-nav">
+      <button class="q-btn active" data-q="0" onclick="openQuest(0)">1. Code Breaker</button>
+      <button class="q-btn" data-q="1" onclick="openQuest(1)">2. Pair Link</button>
+      <button class="q-btn" data-q="2" onclick="openQuest(2)">3. Routine Radar</button>
+      <button class="q-btn" data-q="3" onclick="openQuest(3)">4. Family &amp; School</button>
+      <button class="q-btn" data-q="4" onclick="openQuest(4)">5. Have You Got...?</button>
+      <button class="q-btn" data-q="5" onclick="openQuest(5)">6. Like / Don't Like</button>
+      <button class="q-btn" data-q="6" onclick="openQuest(6)">7. Quick Reflex</button>
+      <button class="q-btn" data-q="7" onclick="openQuest(7)">8. Boss Challenge</button>
+    </nav>
+
+    <!-- QUEST 1: CODE BREAKER (Slash decoder for I / You + don't) -->
+    <section class="quest-panel active" id="quest-0">
+      <span class="q-tag">Quest 1 · Code Breaker</span>
+      <h2>Decode the Slash Sentence!</h2>
+      <p class="q-sub">Pick the clean, natural sentence from the slash code.</p>
+      <div class="solved-example">
+        <strong>Solved Example:</strong> <code>I / don't go / to school / on Sunday.</code> → <strong>I don't go to school on Sunday.</strong>
+      </div>
+      <div class="stage-box">
+        <div id="q1-step" style="color: var(--gold); font-weight: 800; margin-bottom: 6px;">Code 1 of 4</div>
+        <div class="cipher-display" id="q1-code"></div>
+        <div class="grid-2" id="q1-opts"></div>
+        <div class="feedback" id="q1-fb"></div>
+        <div class="footer-nav">
+          <button class="btn" onclick="stepQ1(-1)">Previous Code</button>
+          <button class="btn primary" onclick="stepQ1(1)">Next Code</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUEST 2: PAIR LINK (Interactive two-column matching) -->
+    <section class="quest-panel" id="quest-1">
+      <span class="q-tag">Quest 2 · Pair Link</span>
+      <h2>Link Left to Right!</h2>
+      <p class="q-sub">Tap a card on the left, then tap its matching card on the right.</p>
+      <div class="solved-example">
+        <strong>Solved Example:</strong> <code>His name is Bob.</code> ↔ <code>He is the dad.</code>
+      </div>
+      <div class="stage-box">
+        <div class="match-cols">
+          <div class="match-col" id="q2-left"></div>
+          <div class="match-col" id="q2-right"></div>
+        </div>
+        <div class="feedback" id="q2-fb"></div>
+        <div class="footer-nav">
+          <button class="btn" onclick="renderQ2()">Reset Pairs</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUEST 3: ROUTINE RADAR (Select ALL valid sentences) -->
+    <section class="quest-panel" id="quest-2">
+      <span class="q-tag">Quest 3 · Routine Radar</span>
+      <h2>Scan &amp; Select ALL Correct Sentences!</h2>
+      <p class="q-sub">Some cards have grammar glitches (like <em>no go</em> or <em>not like</em>). Tap ONLY the correct sentences, then press Scan!</p>
+      <div class="solved-example">
+        <strong>Solved Example:</strong> <code>I don't play video games at school.</code> (Correct ✓) vs. <code>I no go to school.</code> (Glitch ✗)
+      </div>
+      <div class="stage-box">
+        <div class="radar-list" id="q3-list"></div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button class="btn primary" onclick="checkQ3()">Scan Selection</button>
+          <button class="btn" onclick="renderQ3()">Clear Selection</button>
+        </div>
+        <div class="feedback" id="q3-fb"></div>
+      </div>
+    </section>
+
+    <!-- QUEST 4: FAMILY & SCHOOL VISUAL MIX -->
+    <section class="quest-panel" id="quest-3">
+      <span class="q-tag">Quest 4 · Full Review</span>
+      <h2>Family &amp; School Objects Mix</h2>
+      <p class="q-sub">Review family introductions and school objects from earlier lessons.</p>
+      <div class="solved-example">
+        <strong>Solved Example:</strong> Photo of a blue eraser → <strong>It's a blue eraser.</strong>
+      </div>
+      <div class="stage-box">
+        <div class="visual-row">
+          <img id="q4-img" src="images/red_pencil.jpg" alt="Review item" />
+          <div style="flex: 1; min-width: 220px;">
+            <div id="q4-step" style="color: var(--gold); font-weight: 800; margin-bottom: 4px;">Round 1 of 4</div>
+            <p id="q4-prompt" style="font-size: 1.05rem; font-weight: 700;"></p>
+          </div>
+        </div>
+        <div class="grid-2" id="q4-opts"></div>
+        <div class="feedback" id="q4-fb"></div>
+        <div class="footer-nav">
+          <button class="btn" onclick="stepQ4(-1)">Previous</button>
+          <button class="btn primary" onclick="stepQ4(1)">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUEST 5: HAVE YOU GOT...? DIALOGUE -->
+    <section class="quest-panel" id="quest-4">
+      <span class="q-tag">Quest 5 · Dialogue Booster</span>
+      <h2>Have You Got...? Short Answers</h2>
+      <p class="q-sub">Match the question with the right answer or build the question.</p>
+      <div class="solved-example">
+        <strong>Solved Example:</strong> <code>"Have you got a brother?"</code> → <code>"Yes, I have."</code> / <code>"No, I haven't."</code>
+      </div>
+      <div class="stage-box">
+        <div id="q5-step" style="color: var(--gold); font-weight: 800; margin-bottom: 6px;">Challenge 1 of 4</div>
+        <p id="q5-prompt" style="font-size: 1.08rem; font-weight: 800; margin-bottom: 12px;"></p>
+        <div class="grid-2" id="q5-opts"></div>
+        <div class="feedback" id="q5-fb"></div>
+        <div class="footer-nav">
+          <button class="btn" onclick="stepQ5(-1)">Previous</button>
+          <button class="btn primary" onclick="stepQ5(1)">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUEST 6: LIKE / DON'T LIKE PREFERENCES -->
+    <section class="quest-panel" id="quest-5">
+      <span class="q-tag">Quest 6 · Likes &amp; Dislikes</span>
+      <h2>Choose "like" or "don't like"!</h2>
+      <p class="q-sub">Pick the sentence that matches the emoji clue.</p>
+      <div class="solved-example">
+        <strong>Solved Example:</strong> 🍕 😋 → <strong>I like pizza.</strong> &nbsp;|&nbsp; 🥦 😖 → <strong>I don't like broccoli.</strong>
+      </div>
+      <div class="stage-box">
+        <div id="q6-step" style="color: var(--gold); font-weight: 800; margin-bottom: 6px;">Clue 1 of 4</div>
+        <p id="q6-clue" style="font-size: 1.35rem; font-weight: 800; margin-bottom: 12px;"></p>
+        <div class="grid-2" id="q6-opts"></div>
+        <div class="feedback" id="q6-fb"></div>
+        <div class="footer-nav">
+          <button class="btn" onclick="stepQ6(-1)">Previous</button>
+          <button class="btn primary" onclick="stepQ6(1)">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUEST 7: QUICK REFLEX (I vs You) -->
+    <section class="quest-panel" id="quest-6">
+      <span class="q-tag">Quest 7 · I vs. You</span>
+      <h2>Who Is It About? ("I" or "You")</h2>
+      <p class="q-sub">Choose whether the sentence uses <strong>I</strong> (speaking about yourself) or <strong>You</strong> (speaking to the other person).</p>
+      <div class="solved-example">
+        <strong>Solved Example:</strong> Speaking to your teacher: <strong>You teach English.</strong>
+      </div>
+      <div class="stage-box">
+        <div id="q7-step" style="color: var(--gold); font-weight: 800; margin-bottom: 6px;">Reflex 1 of 4</div>
+        <p id="q7-sit" style="font-size: 1.05rem; font-weight: 700; margin-bottom: 12px;"></p>
+        <div class="grid-2" id="q7-opts"></div>
+        <div class="feedback" id="q7-fb"></div>
+        <div class="footer-nav">
+          <button class="btn" onclick="stepQ7(-1)">Previous</button>
+          <button class="btn primary" onclick="stepQ7(1)">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUEST 8: FINAL BOSS PROFILE -->
+    <section class="quest-panel" id="quest-7">
+      <span class="q-tag">Quest 8 · Final Boss</span>
+      <h2>Thomaz's A1 Profile Card</h2>
+      <p class="q-sub">Complete your routine, preference, and family answer to unlock the Boss Bonus!</p>
+      <div class="solved-example">
+        <strong>Solved Example:</strong> <code>I go to school.</code> · <code>I like video games.</code> · <code>Have you got a brother? Yes, I have.</code>
+      </div>
+      <div class="stage-box">
+        <div class="boss-row">
+          <strong>1. Routine:</strong>
+          <select id="b-1">
+            <option value="I go to school.">I go to school.</option>
+            <option value="I don't go to school on Sunday.">I don't go to school on Sunday.</option>
+            <option value="I play video games.">I play video games.</option>
+          </select>
+        </div>
+        <div class="boss-row">
+          <strong>2. Like / Don't like:</strong>
+          <select id="b-2">
+            <option value="I like pizza.">I like pizza.</option>
+            <option value="I don't like broccoli.">I don't like broccoli.</option>
+            <option value="I like football.">I like football.</option>
+          </select>
+        </div>
+        <div class="boss-row">
+          <strong>3. Family Q&amp;A:</strong>
+          <select id="b-3">
+            <option value="Have you got a sister? Yes, I have.">Have you got a sister? Yes, I have.</option>
+            <option value="Have you got a sister? No, I haven't.">Have you got a sister? No, I haven't.</option>
+          </select>
+        </div>
+        <div style="margin-top: 14px;">
+          <button class="btn gold" onclick="finishBossQuest()">Unlock Boss Reward (+40 XP)</button>
+        </div>
+        <div class="feedback" id="q8-fb"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Discrete Teacher Log -->
+  <button class="stealth-trigger" type="button" onclick="toggleDrawer()" aria-label="Log">· · ·</button>
+  <aside class="teacher-drawer" id="teacher-drawer">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+      <strong style="color: var(--accent-2);">Homework 5 Log (Thomaz)</strong>
+      <button class="btn" style="padding: 2px 8px; font-size: 0.74rem;" onclick="toggleDrawer()">X</button>
+    </div>
+    <ul class="log-list" id="log-list"></ul>
+  </aside>
+
+  <script>
+    const STORAGE_KEY = "thomaz_hw5_arcade_v1";
+    const state = {
+      xp: 0,
+      streak: 0,
+      solved: [],
+      clearedQuests: [],
+      logs: [],
+      bossCard: []
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved) Object.assign(state, saved);
+    } catch (_) {}
+
+    function persist() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function logMsg(text) {
+      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      state.logs.push(`[${time}] ${text}`);
+      renderLogs();
+      persist();
+    }
+
+    function renderLogs() {
+      const ul = document.getElementById("log-list");
+      ul.innerHTML = "";
+      state.logs.slice().reverse().forEach(entry => {
+        const li = document.createElement("li");
+        li.textContent = entry;
+        ul.appendChild(li);
+      });
+    }
+
+    function toggleDrawer() {
+      document.getElementById("teacher-drawer").classList.toggle("open");
+    }
+
+    function openQuest(idx) {
+      document.querySelectorAll(".quest-panel").forEach((p, i) => p.classList.toggle("active", i === idx));
+      document.querySelectorAll(".q-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+    }
+
+    function updateHud() {
+      document.getElementById("xp-val").textContent = `${state.xp} XP`;
+      document.getElementById("streak-val").textContent = `${state.streak}🔥`;
+      document.getElementById("quests-val").textContent = `${state.clearedQuests.length} / 8`;
+      document.getElementById("xp-fill").style.width = `${Math.min(100, Math.round((state.clearedQuests.length / 8) * 100))}%`;
+      document.querySelectorAll(".q-btn").forEach(btn => {
+        const qIdx = Number(btn.dataset.q);
+        btn.classList.toggle("cleared", state.clearedQuests.includes(qIdx));
+      });
+    }
+
+    function passItem(itemId, baseXp, questIdx, neededCount, fbId, successText) {
+      const fb = document.getElementById(fbId);
+      state.streak += 1;
+      let earned = 0;
+      if (!state.solved.includes(itemId)) {
+        state.solved.push(itemId);
+        const bonus = state.streak >= 3 ? 5 : 0;
+        earned = baseXp + bonus;
+        state.xp += earned;
+        logMsg(`+${earned} XP (${itemId}, streak ${state.streak})`);
+      }
+      fb.textContent = earned > 0 ? `${successText} (+${earned} XP)` : `${successText} (Streak ${state.streak}🔥)`;
+      fb.className = "feedback ok";
+
+      const prefix = `q${questIdx + 1}-`;
+      const count = state.solved.filter(id => id.startsWith(prefix)).length;
+      if (count >= neededCount && !state.clearedQuests.includes(questIdx)) {
+        state.clearedQuests.push(questIdx);
+        logMsg(`Quest ${questIdx + 1} cleared!`);
+      }
+      updateHud();
+      persist();
+    }
+
+    function failItem(fbId, msg) {
+      state.streak = 0;
+      const fb = document.getElementById(fbId);
+      fb.textContent = msg;
+      fb.className = "feedback bad";
+      updateHud();
+      persist();
+    }
+
+    /* QUEST 1: CODE BREAKER */
+    const q1Data = [
+      { id: "q1-0", code: "You / don't go / to school / on Saturday.", opts: ["You don't go to school on Saturday.", "You no go to school Saturday.", "Don't you go school on Saturday."], correct: 0 },
+      { id: "q1-1", code: "I / like / video games / and pizza.", opts: ["Like I video games and pizza.", "I like video games and pizza.", "I don't like video games and pizza."], correct: 1 },
+      { id: "q1-2", code: "Her name / is Helen. / She / is the mum.", opts: ["Her name is Helen. She is the mum.", "His name is Helen. She is the mum.", "Her name Helen is. The mum is she."], correct: 0 },
+      { id: "q1-3", code: "Have / you got / a big sister?", opts: ["You got have a big sister?", "Have you got a big sister?", "I've got a big sister?"], correct: 1 }
+    ];
+    let q1Idx = 0;
+    function renderQ1() {
+      const item = q1Data[q1Idx];
+      document.getElementById("q1-step").textContent = `Code ${q1Idx + 1} of ${q1Data.length}`;
+      document.getElementById("q1-code").textContent = item.code;
+      document.getElementById("q1-fb").textContent = "";
+      const box = document.getElementById("q1-opts");
+      box.innerHTML = "";
+      item.opts.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.className = "choice-btn";
+        b.textContent = opt;
+        b.onclick = () => {
+          if (i === item.correct) passItem(item.id, 10, 0, q1Data.length, "q1-fb", "Code decoded!");
+          else failItem("q1-fb", "Code mismatch! Streak reset to 0.");
+        };
+        box.appendChild(b);
+      });
+    }
+    function stepQ1(d) { q1Idx = (q1Idx + d + q1Data.length) % q1Data.length; renderQ1(); }
+
+    /* QUEST 2: PAIR LINK */
+    const q2Pairs = [
+      { id: "p0", left: "His name is Dash.", right: "He is the brother." },
+      { id: "p1", left: "I don't go to school...", right: "...on Sunday." },
+      { id: "p2", left: "Have you got a grandma?", right: "Yes, I have." },
+      { id: "p3", left: "I don't like...", right: "...broccoli." }
+    ];
+    let selLeft = null;
+    let matchedIds = [];
+    function renderQ2() {
+      selLeft = null;
+      matchedIds = [];
+      document.getElementById("q2-fb").textContent = "";
+      const leftBox = document.getElementById("q2-left");
+      const rightBox = document.getElementById("q2-right");
+      leftBox.innerHTML = "";
+      rightBox.innerHTML = "";
+
+      const rightShuffled = [...q2Pairs].sort(() => Math.random() - 0.5);
+
+      q2Pairs.forEach(pair => {
+        const btn = document.createElement("button");
+        btn.className = "match-tile";
+        btn.textContent = pair.left;
+        btn.dataset.id = pair.id;
+        btn.onclick = () => {
+          if (matchedIds.includes(pair.id)) return;
+          selLeft = pair.id;
+          leftBox.querySelectorAll(".match-tile").forEach(t => t.classList.toggle("selected", t.dataset.id === pair.id));
+        };
+        leftBox.appendChild(btn);
+      });
+
+      rightShuffled.forEach(pair => {
+        const btn = document.createElement("button");
+        btn.className = "match-tile";
+        btn.textContent = pair.right;
+        btn.dataset.id = pair.id;
+        btn.onclick = () => {
+          if (matchedIds.includes(pair.id) || !selLeft) return;
+          if (selLeft === pair.id) {
+            matchedIds.push(pair.id);
+            selLeft = null;
+            leftBox.querySelector(`[data-id="${pair.id}"]`).classList.remove("selected");
+            leftBox.querySelector(`[data-id="${pair.id}"]`).classList.add("matched");
+            btn.classList.add("matched");
+            if (matchedIds.length === q2Pairs.length) {
+              passItem("q2-all", 20, 1, 1, "q2-fb", "All 4 pairs linked!");
+            }
+          } else {
+            failItem("q2-fb", "Not a match! Try another pair.");
+          }
+        };
+        rightBox.appendChild(btn);
+      });
+    }
+
+    /* QUEST 3: ROUTINE RADAR */
+    const q3Items = [
+      { text: "I don't go to school on Sunday.", valid: true, picked: false },
+      { text: "I no like broccoli.", valid: false, picked: false },
+      { text: "You play video games.", valid: true, picked: false },
+      { text: "You not go to school.", valid: false, picked: false }
+    ];
+    function renderQ3() {
+      q3Items.forEach(i => { i.picked = false; });
+      document.getElementById("q3-fb").textContent = "";
+      const box = document.getElementById("q3-list");
+      box.innerHTML = "";
+      q3Items.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "radar-card" + (item.picked ? " picked" : "");
+        card.textContent = item.text;
+        card.onclick = () => {
+          q3Items[idx].picked = !q3Items[idx].picked;
+          card.classList.toggle("picked", q3Items[idx].picked);
+        };
+        box.appendChild(card);
+      });
+    }
+    function checkQ3() {
+      const allRight = q3Items.every(i => i.picked === i.valid);
+      if (allRight) passItem("q3-0", 20, 2, 1, "q3-fb", "Radar scan clean! Only valid sentences picked.");
+      else failItem("q3-fb", "Check the glitched cards (no like / not go) and valid ones.");
+    }
+
+    /* QUEST 4: FAMILY & SCHOOL REVIEW */
+    const q4Data = [
+      { id: "q4-0", img: "images/red_pencil.jpg", prompt: "Identify this school item:", opts: ["It's a red pencil.", "It's a blue eraser.", "She is the mum."], correct: 0 },
+      { id: "q4-1", img: "images/blue_eraser.jpg", prompt: "Identify this school item:", opts: ["It's a ruler.", "It's a blue eraser.", "His name is Bob."], correct: 1 },
+      { id: "q4-2", img: "images/grandad.jpg", prompt: "Introduce this family member:", opts: ["His name is Granddad. He is the granddad.", "It's a book.", "No, I haven't."], correct: 0 },
+      { id: "q4-3", img: "images/jack_jack.jpg", prompt: "Introduce this family member:", opts: ["Her name is Helen.", "His name is Jack-Jack. He is the baby brother.", "It's a pencil case."], correct: 1 }
+    ];
+    let q4Idx = 0;
+    function renderQ4() {
+      const item = q4Data[q4Idx];
+      document.getElementById("q4-img").src = item.img;
+      document.getElementById("q4-step").textContent = `Round ${q4Idx + 1} of ${q4Data.length}`;
+      document.getElementById("q4-prompt").textContent = item.prompt;
+      document.getElementById("q4-fb").textContent = "";
+      const box = document.getElementById("q4-opts");
+      box.innerHTML = "";
+      item.opts.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.className = "choice-btn";
+        b.textContent = opt;
+        b.onclick = () => {
+          if (i === item.correct) passItem(item.id, 10, 3, q4Data.length, "q4-fb", "Spot on!");
+          else failItem("q4-fb", "Look closely at the picture and try again.");
+        };
+        box.appendChild(b);
+      });
+    }
+    function stepQ4(d) { q4Idx = (q4Idx + d + q4Data.length) % q4Data.length; renderQ4(); }
+
+    /* QUEST 5: HAVE YOU GOT...? */
+    const q5Data = [
+      { id: "q5-0", prompt: 'Question: "Have you got a brother?" (Answer YES)', opts: ["Yes, I have.", "Yes, it is.", "I don't go."], correct: 0 },
+      { id: "q5-1", prompt: 'Question: "Have you got a sister?" (Answer NO)', opts: ["No, it isn't.", "No, I haven't.", "I like pizza."], correct: 1 },
+      { id: "q5-2", prompt: 'Ask a friend if they have a grandma:', opts: ["Have you got a grandma?", "Her name is grandma.", "You go to grandma."], correct: 0 },
+      { id: "q5-3", prompt: 'Ask a friend if they have a granddad:', opts: ["I've got a granddad?", "Have you got a granddad?", "Is it a granddad?"], correct: 1 }
+    ];
+    let q5Idx = 0;
+    function renderQ5() {
+      const item = q5Data[q5Idx];
+      document.getElementById("q5-step").textContent = `Challenge ${q5Idx + 1} of ${q5Data.length}`;
+      document.getElementById("q5-prompt").textContent = item.prompt;
+      document.getElementById("q5-fb").textContent = "";
+      const box = document.getElementById("q5-opts");
+      box.innerHTML = "";
+      item.opts.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.className = "choice-btn";
+        b.textContent = opt;
+        b.onclick = () => {
+          if (i === item.correct) passItem(item.id, 10, 4, q5Data.length, "q5-fb", "Great answer!");
+          else failItem("q5-fb", "Try another option!");
+        };
+        box.appendChild(b);
+      });
+    }
+    function stepQ5(d) { q5Idx = (q5Idx + d + q5Data.length) % q5Data.length; renderQ5(); }
+
+    /* QUEST 6: LIKE / DON'T LIKE */
+    const q6Data = [
+      { id: "q6-0", clue: "🎮 😄", opts: ["I like video games.", "I don't like video games.", "I go to video games."], correct: 0 },
+      { id: "q6-1", clue: "🥦 😖", opts: ["I like broccoli.", "I don't like broccoli.", "Have you got broccoli?"], correct: 1 },
+      { id: "q6-2", clue: "🍕 😋", opts: ["I don't like pizza.", "Her name is pizza.", "I like pizza."], correct: 2 },
+      { id: "q6-3", clue: "⏰ 😴 (waking up early)", opts: ["I don't like waking up early.", "I like waking up early.", "It's a ruler."], correct: 0 }
+    ];
+    let q6Idx = 0;
+    function renderQ6() {
+      const item = q6Data[q6Idx];
+      document.getElementById("q6-step").textContent = `Clue ${q6Idx + 1} of ${q6Data.length}`;
+      document.getElementById("q6-clue").textContent = item.clue;
+      document.getElementById("q6-fb").textContent = "";
+      const box = document.getElementById("q6-opts");
+      box.innerHTML = "";
+      item.opts.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.className = "choice-btn";
+        b.textContent = opt;
+        b.onclick = () => {
+          if (i === item.correct) passItem(item.id, 10, 5, q6Data.length, "q6-fb", "Nice preference!");
+          else failItem("q6-fb", "Check the emoji face and try again.");
+        };
+        box.appendChild(b);
+      });
+    }
+    function stepQ6(d) { q6Idx = (q6Idx + d + q6Data.length) % q6Data.length; renderQ6(); }
+
+    /* QUEST 7: QUICK REFLEX (I vs You) */
+    const q7Data = [
+      { id: "q7-0", sit: "You are talking about YOUR own routine:", opts: ["I go to school.", "You go to school."], correct: 0 },
+      { id: "q7-1", sit: "You are talking directly to YOUR TEACHER:", opts: ["I teach English.", "You teach English."], correct: 1 },
+      { id: "q7-2", sit: "You say what YOU do not do on Sunday:", opts: ["I don't go to school on Sunday.", "You don't go to school on Sunday."], correct: 0 },
+      { id: "q7-3", sit: "You tell your teacher what YOU like:", opts: ["You like football.", "I like football."], correct: 1 }
+    ];
+    let q7Idx = 0;
+    function renderQ7() {
+      const item = q7Data[q7Idx];
+      document.getElementById("q7-step").textContent = `Reflex ${q7Idx + 1} of ${q7Data.length}`;
+      document.getElementById("q7-sit").textContent = item.sit;
+      document.getElementById("q7-fb").textContent = "";
+      const box = document.getElementById("q7-opts");
+      box.innerHTML = "";
+      item.opts.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.className = "choice-btn";
+        b.textContent = opt;
+        b.onclick = () => {
+          if (i === item.correct) passItem(item.id, 10, 6, q7Data.length, "q7-fb", "Fast reflex!");
+          else failItem("q7-fb", "Think: is it about 'I' or 'You'?");
+        };
+        box.appendChild(b);
+      });
+    }
+    function stepQ7(d) { q7Idx = (q7Idx + d + q7Data.length) % q7Data.length; renderQ7(); }
+
+    /* QUEST 8: BOSS PROFILE */
+    function finishBossQuest() {
+      const s1 = document.getElementById("b-1").value;
+      const s2 = document.getElementById("b-2").value;
+      const s3 = document.getElementById("b-3").value;
+      state.bossCard = [s1, s2, s3];
+      logMsg(`Boss Card: ${s1} / ${s2} / ${s3}`);
+      passItem("q8-0", 40, 7, 1, "q8-fb", `Boss cleared! "${s1}" · "${s2}" · "${s3}"`);
+    }
+
+    renderQ1();
+    renderQ2();
+    renderQ3();
+    renderQ4();
+    renderQ5();
+    renderQ6();
+    renderQ7();
+    renderLogs();
+    updateHud();
+  </script>
+</body>
+</html>
