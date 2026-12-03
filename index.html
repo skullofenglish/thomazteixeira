@@ -1039,6 +1039,70 @@
             saveData();
         }
 
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const parts = dateStr.split('-');
+            if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+            return dateStr;
+        }
+
+        function addDaysToDateStr(dateStr, days) {
+            if (!dateStr) return '';
+            const parts = dateStr.split('-').map(Number);
+            if (parts.length !== 3) return '';
+            const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + days));
+            const yyyy = dt.getUTCFullYear();
+            const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+            const dd = String(dt.getUTCDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function buildPlanCycleTabLabel(index, savedTitle) {
+            const cycleNum = index + 1;
+            const startWeek = (index * 4) + 1;
+            const endWeek = startWeek + 3;
+            const defaultLabel = `Cycle ${cycleNum} (Weeks ${startWeek}-${endWeek})`;
+
+            const headerStart = document.getElementById('field-start')?.value || '';
+            let dateRangeLabel = '';
+            if (headerStart) {
+                const cycleStart = addDaysToDateStr(headerStart, index * 28);
+                const cycleEnd = addDaysToDateStr(headerStart, (index * 28) + 27);
+                if (cycleStart && cycleEnd) {
+                    dateRangeLabel = `${formatDate(cycleStart)} - ${formatDate(cycleEnd)}`;
+                }
+            }
+
+            if (savedTitle && !/^Cycle \d+(\s*\(Weeks \d+-\d+\))?(\s*•.*)?$/i.test(savedTitle.trim())) {
+                return dateRangeLabel ? `${savedTitle.trim()} • ${dateRangeLabel}` : savedTitle.trim();
+            }
+
+            return dateRangeLabel ? `${defaultLabel} • ${dateRangeLabel}` : defaultLabel;
+        }
+
+        function buildMonthTabLabel(mIndex, savedTitle, cards = []) {
+            const defaultLabel = `Month ${mIndex + 1}`;
+            const dates = (cards || [])
+                .map(c => c.date)
+                .filter(Boolean)
+                .sort();
+
+            let dateSuffix = '';
+            if (dates.length > 0) {
+                const firstFormatted = formatDate(dates[0]);
+                const lastFormatted = formatDate(dates[dates.length - 1]);
+                dateSuffix = firstFormatted === lastFormatted
+                    ? ` (${firstFormatted})`
+                    : ` (${firstFormatted} - ${lastFormatted})`;
+            }
+
+            const baseTitle = (savedTitle || defaultLabel)
+                .replace(/\s*\(\d{2}\/\d{2}\/\d{4}(\s*-\s*\d{2}\/\d{2}\/\d{4})?\)\s*$/, '')
+                .trim() || defaultLabel;
+
+            return `${baseTitle}${dateSuffix}`;
+        }
+
         const linkDiv = document.getElementById('field-link');
         
         linkDiv.addEventListener('focus', () => {
@@ -1103,8 +1167,10 @@
         function getPlansData() {
             const plans = [];
             document.querySelectorAll('#planTabsContainer .tab-content').forEach((content, index) => {
+                const tabBtn = document.querySelectorAll('#planTabsHeader .tab-btn')[index];
+                const rawTitle = (tabBtn?.innerText || '').split(' • ')[0].trim();
                 plans.push({
-                    title: document.querySelectorAll('#planTabsHeader .tab-btn')[index].innerText,
+                    title: rawTitle,
                     now: content.querySelector('.plan-now').innerHTML || '',
                     work: content.querySelector('.plan-work').innerHTML || '',
                     after: content.querySelector('.plan-after').innerHTML || '',
@@ -1112,6 +1178,13 @@
                 });
             });
             return plans;
+        }
+
+        function refreshPlanTabLabels() {
+            document.querySelectorAll('#planTabsHeader .tab-btn').forEach((btn, index) => {
+                const currentBase = (btn.innerText || '').split(' • ')[0].trim();
+                btn.innerText = buildPlanCycleTabLabel(index, currentBase);
+            });
         }
 
         function renderPlans(plans = []) {
@@ -1133,7 +1206,7 @@
                 
                 const btn = document.createElement('button');
                 btn.className = 'tab-btn';
-                btn.innerText = p.title || `Cycle ${index + 1}`;
+                btn.innerText = buildPlanCycleTabLabel(index, p.title);
                 btn.onclick = () => switchPlanTab(index);
                 item.appendChild(btn);
 
@@ -1219,6 +1292,7 @@
                 alert("You must keep at least one cycle.");
                 return;
             }
+            if (!confirm("Are you sure you want to delete this cycle?")) return;
             plans.splice(index, 1);
             if (activePlanIndex >= plans.length) activePlanIndex = plans.length - 1;
             renderPlans(plans);
@@ -1246,12 +1320,27 @@
                         isOpen: card.classList.contains('open')
                     });
                 });
+                const tabBtn = document.querySelectorAll('#sessionTabsHeader .tab-btn')[mIndex];
+                const cleanTitle = (tabBtn?.innerText || `Month ${mIndex + 1}`)
+                    .replace(/\s*\(\d{2}\/\d{2}\/\d{4}(\s*-\s*\d{2}\/\d{2}\/\d{4})?\)\s*$/, '')
+                    .trim();
                 months.push({
-                    title: document.querySelectorAll('#sessionTabsHeader .tab-btn')[mIndex].innerText,
+                    title: cleanTitle || `Month ${mIndex + 1}`,
                     cards: cards
                 });
             });
             return months;
+        }
+
+        function refreshMonthTabLabel(mIndex) {
+            const tabBtn = document.querySelectorAll('#sessionTabsHeader .tab-btn')[mIndex];
+            const monthContent = document.querySelectorAll('#sessionTabsContainer .tab-content')[mIndex];
+            if (!tabBtn || !monthContent) return;
+
+            const cards = Array.from(monthContent.querySelectorAll('.session-card-accordion')).map(card => ({
+                date: card.querySelector('.card-date')?.value || ''
+            }));
+            tabBtn.innerText = buildMonthTabLabel(mIndex, tabBtn.innerText, cards);
         }
 
         function renderSessionMonths(months = []) {
@@ -1273,7 +1362,7 @@
 
                 const btn = document.createElement('button');
                 btn.className = 'tab-btn';
-                btn.innerText = m.title || `Month ${mIndex + 1}`;
+                btn.innerText = buildMonthTabLabel(mIndex, m.title, m.cards || []);
                 btn.onclick = () => switchSessionMonthTab(mIndex);
                 item.appendChild(btn);
 
@@ -1312,7 +1401,7 @@
                         </div>
                         <div class="session-accordion-body">
                             <label>Session Date:</label>
-                            <input type="date" class="card-date" value="${c.date || ''}" onchange="updateCardHeader(this)">
+                            <input type="date" class="card-date" value="${c.date || ''}" onchange="updateCardHeader(this); refreshMonthTabLabel(${mIndex});">
                             
                             <label>Topic:</label>
                             <input type="text" class="card-topic" value="${c.topic || ''}" placeholder="e.g. Past Perfect" oninput="updateCardHeader(this)">
@@ -1352,7 +1441,7 @@
                             <label>Student notes (optional):</label>
                             <div class="card-student" contenteditable="true" style="border: 1px solid var(--border-color); border-radius: 6px; padding: 10px; background: var(--input-bg); min-height: 50px; outline: none; font-size: 0.88rem;">${c.studentNotes || ''}</div>
                             
-                            <button class="btn btn-delete" onclick="removeCard(this)">Delete Session</button>
+                            <button class="btn btn-delete" onclick="removeCard(this, ${mIndex})">Delete Session</button>
                         </div>
                     `;
                     cardDiv.querySelectorAll('[contenteditable="true"], input').forEach(el => {
@@ -1368,7 +1457,7 @@
                 addCardBtn.className = 'btn';
                 addCardBtn.style.marginTop = '16px';
                 addCardBtn.innerText = 'Adicionar Sessão';
-                addCardBtn.onclick = () => addCardToCurrentMonth(cardsContainer);
+                addCardBtn.onclick = () => addCardToCurrentMonth(cardsContainer, mIndex);
                 content.appendChild(addCardBtn);
 
                 containerWrapper.appendChild(content);
@@ -1408,13 +1497,14 @@
                 alert("You must keep at least one month log.");
                 return;
             }
+            if (!confirm("Are you sure you want to delete this month log?")) return;
             months.splice(index, 1);
             if (activeSessionMonthIndex >= months.length) activeSessionMonthIndex = months.length - 1;
             renderSessionMonths(months);
             saveData();
         }
 
-        function addCardToCurrentMonth(wrapper) {
+        function addCardToCurrentMonth(wrapper, mIndex) {
             wrapper.querySelectorAll('.session-card-accordion').forEach(c => c.classList.remove('open'));
 
             const div = document.createElement('div');
@@ -1425,7 +1515,7 @@
                 </div>
                 <div class="session-accordion-body">
                     <label>Session Date:</label>
-                    <input type="date" class="card-date" onchange="updateCardHeader(this)">
+                    <input type="date" class="card-date" onchange="updateCardHeader(this); refreshMonthTabLabel(${mIndex});">
                     
                     <label>Topic:</label>
                     <input type="text" class="card-topic" placeholder="e.g. Past Perfect" oninput="updateCardHeader(this)">
@@ -1465,7 +1555,7 @@
                     <label>Student notes (optional):</label>
                     <div class="card-student" contenteditable="true" style="border: 1px solid var(--border-color); border-radius: 6px; padding: 10px; background: var(--input-bg); min-height: 50px; outline: none; font-size: 0.88rem;"></div>
                     
-                    <button class="btn btn-delete" onclick="removeCard(this)">Delete Session</button>
+                    <button class="btn btn-delete" onclick="removeCard(this, ${mIndex})">Delete Session</button>
                 </div>
             `;
             div.querySelectorAll('[contenteditable="true"], input').forEach(el => {
@@ -1473,14 +1563,8 @@
                 el.addEventListener('blur', saveData);
             });
             wrapper.prepend(div);
+            refreshMonthTabLabel(mIndex);
             saveData();
-        }
-
-        function formatDate(dateStr) {
-            if (!dateStr) return '';
-            const parts = dateStr.split('-');
-            if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
-            return dateStr;
         }
 
         function updateCardHeader(input) {
@@ -1493,8 +1577,12 @@
             titleSpan.innerText = titleText;
         }
 
-        function removeCard(btn) {
+        function removeCard(btn, mIndex) {
+            if (!confirm("Are you sure you want to delete this session?")) return;
             btn.closest('.session-card-accordion').remove();
+            if (typeof mIndex === 'number') {
+                refreshMonthTabLabel(mIndex);
+            }
             saveData();
         }
 
@@ -1769,6 +1857,9 @@
         });
 
         window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('field-start')?.addEventListener('change', refreshPlanTabLabels);
+            document.getElementById('field-end')?.addEventListener('change', refreshPlanTabLabels);
+
             document.querySelectorAll('input, [contenteditable="true"]:not(#field-link)').forEach(el => {
                 el.addEventListener('input', saveData);
                 el.addEventListener('blur', saveData);
