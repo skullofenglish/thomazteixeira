@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Homework 6: Cyber Detective &amp; Cumulative Arena (Thomaz | A1)</title>
+  <style>
+    :root {
+      --bg: #060b16;
+      --card: #111a2e;
+      --card-2: #192642;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #fb7185;
+      --accent-2: #38bdf8;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --gold: #facc15;
+      --purple: #a78bfa;
+      --cyan: #2dd4bf;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 74%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 16px 68px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    /* Top HUD */
+    .hud {
+      background: rgba(17, 26, 46, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: 1.7fr repeat(3, 1fr);
+      gap: 10px;
+      align-items: center;
+      position: sticky;
+      top: 8px;
+      z-index: 25;
+      backdrop-filter: blur(8px);
+    }
+
+    .hud h1 {
+      font-size: 1.15rem;
+      color: var(--cyan);
+    }
+
+    .hud p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .stat-pill {
+      background: var(--card-2);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .stat-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-top: 2px;
+    }
+
+    .xp-track {
+      grid-column: 1 / -1;
+      background: #090f1d;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .xp-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--accent-2), var(--gold));
+      transition: width 0.3s ease;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 11px;
+      padding: 9px 13px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.16s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--cyan);
+    }
+
+    .tab-btn.active {
+      background: var(--cyan);
+      color: #060b16;
+      border-color: var(--cyan);
+    }
+
+    .tab-btn.cleared {
+      border-color: var(--ok);
+      box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.35);
+    }
+
+    /* Panels */
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 22px;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .tag {
+      display: inline-block;
+      background: rgba(45, 212, 191, 0.16);
+      color: var(--cyan);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    .panel h2 {
+      font-size: 1.26rem;
+      margin-bottom: 4px;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 14px;
+    }
+
+    .example-banner {
+      background: rgba(250, 204, 21, 0.11);
+      border-left: 4px solid var(--gold);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      color: #fef9c3;
+    }
+
+    .example-banner strong {
+      color: var(--gold);
+    }
+
+    .stage-box {
+      background: var(--card-2);
+      border-radius: 14px;
+      padding: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .clue-card {
+      background: #090f1d;
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      line-height: 1.55;
+      font-size: 0.98rem;
+    }
+
+    .clue-card ul {
+      padding-left: 18px;
+      margin-top: 6px;
+    }
+
+    .visual-flex {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .visual-flex img {
+      width: 185px;
+      height: 160px;
+      object-fit: contain;
+      object-position: center top;
+      background: #080d18;
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+    }
+
+    .choice-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 11px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.14s ease;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--cyan);
+      transform: translateY(-1px);
+    }
+
+    /* Vault Locks */
+    .vault-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .vault-pin {
+      background: #090f1d;
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      padding: 8px 4px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .vault-pin.open {
+      border-color: var(--ok);
+      color: var(--ok);
+      background: rgba(34, 197, 94, 0.14);
+    }
+
+    .vault-pin.current {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* Bluff Buttons */
+    .bluff-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .bluff-btn {
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      background: var(--card);
+      color: var(--text);
+    }
+
+    .bluff-btn.true-b:hover { border-color: var(--ok); color: var(--ok); }
+    .bluff-btn.false-b:hover { border-color: var(--bad); color: var(--bad); }
+
+    .text-input {
+      width: 100%;
+      background: #090f1d;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--cyan);
+    }
+
+    .feedback {
+      min-height: 26px;
+      font-weight: 800;
+      margin-top: 12px;
+      font-size: 0.95rem;
+    }
+
+    .ok { color: var(--ok); }
+    .bad { color: var(--bad); }
+
+    .footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 10px 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn:hover { border-color: var(--cyan); }
+
+    .btn.primary {
+      background: var(--cyan);
+      color: #060b16;
+      border: none;
+    }
+
+    .btn.gold {
+      background: var(--gold);
+      color: #060b16;
+      border: none;
+    }
+
+    /* Discrete Teacher Trigger */
+    .stealth-trigger {
+      position: fixed;
+      right: 10px;
+      bottom: 8px;
+      background: transparent;
+      border: none;
+      color: rgba(203, 213, 225, 0.18);
+      font-size: 14px;
+      letter-spacing: 2px;
+      cursor: pointer;
+      z-index: 90;
+      padding: 4px 6px;
+    }
+
+    .teacher-drawer {
+      display: none;
+      position: fixed;
+      right: 14px;
+      bottom: 38px;
+      width: 350px;
+      max-width: calc(100vw - 28px);
+      max-height: 70vh;
+      overflow-y: auto;
+      background: #090f1d;
+      border: 1px solid rgba(45, 212, 191, 0.45);
+      border-radius: 14px;
+      padding: 14px;
+      z-index: 95;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
+      font-size: 0.82rem;
+    }
+
+    .teacher-drawer.open { display: block; }
+
+    .log-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .log-list li {
+      background: #111a2e;
+      padding: 6px 8px;
+      border-radius: 6px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 780px) {
+      .hud { grid-template-columns: 1fr 1fr; }
+      .vault-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top HUD -->
+    <header class="hud">
+      <div>
+        <h1>Homework 6 · Cyber Detective &amp; Full Review</h1>
+        <p>Agent: <strong>Thomaz</strong> (A1) · 1st &amp; 3rd Person + Cumulative Vault</p>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-label">Agent XP</div>
+        <div class="stat-val" id="xp-val">0 XP</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-label">Streak</div>
+        <div class="stat-val" id="streak-val">0🔥</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-label">Cases</div>
+        <div class="stat-val" id="cases-val">0 / 6</div>
+      </div>
+      <div class="xp-track">
+        <div class="xp-fill" id="xp-fill"></div>
+      </div>
+    </header>
+
+    <!-- Case Tabs -->
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-c="0" onclick="openCase(0)">1. Logic Detective</button>
+      <button class="tab-btn" data-c="1" onclick="openCase(1)">2. Perspective Shift</button>
+      <button class="tab-btn" data-c="2" onclick="openCase(2)">3. 6-Lock Vault</button>
+      <button class="tab-btn" data-c="3" onclick="openCase(3)">4. Dialogue Sniper</button>
+      <button class="tab-btn" data-c="4" onclick="openCase(4)">5. Truth or Bluff?</button>
+      <button class="tab-btn" data-c="5" onclick="openCase(5)">6. Agent Dossier</button>
+    </nav>
+
+    <!-- CASE 1: LOGIC GRID DETECTIVE -->
+    <section class="panel active" id="case-0">
+      <span class="tag">Case 1 · Deductive Logic</span>
+      <h2>Solve the Clue Matrix!</h2>
+      <p class="sub">Read the clues carefully and deduce the exact answer.</p>
+      <div class="example-banner">
+        <strong>Solved Example:</strong> Clue 1: <em>Bob likes burgers.</em> Clue 2: <em>Dash doesn't like homework.</em> → <strong>Does Bob like burgers? Yes, he does.</strong>
+      </div>
+      <div class="stage-box">
+        <div id="c1-step" style="color: var(--gold); font-weight: 800; margin-bottom: 8px;">Clue File 1 of 4</div>
+        <div class="clue-card" id="c1-clues"></div>
+        <p id="c1-q" style="font-size: 1.06rem; font-weight: 800; margin-bottom: 12px; color: var(--cyan);"></p>
+        <div class="grid-2" id="c1-opts"></div>
+        <div class="feedback" id="c1-fb"></div>
+        <div class="footer-nav">
+          <button class="btn" onclick="stepC1(-1)">Previous File</button>
+          <button class="btn primary" onclick="stepC1(1)">Next File</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CASE 2: PERSPECTIVE SHIFT (1st <-> 3rd Person Transformer) -->
+    <section class="panel" id="case-1">
+      <span class="tag">Case 2 · Grammar Transformer</span>
+      <h2>Switch from "I" to "He / She / Name"!</h2>
+      <p class="sub">Transform the sentence into 3rd person (or back to 1st person) without losing accuracy.</p>
+      <div class="example-banner">
+        <strong>Solved Example:</strong> <code>I don't like broccoli.</code> (Jack-Jack) → <strong>He doesn't like broccoli.</strong>
+      </div>
+      <div class="stage-box">
+        <div class="visual-flex">
+          <img id="c2-img" src="images/bob.jpeg" alt="Character" />
+          <div style="flex: 1; min-width: 230px;">
+            <div id="c2-step" style="color: var(--gold); font-weight: 800; margin-bottom: 6px;">Transform 1 of 4</div>
+            <div class="clue-card" id="c2-source" style="margin-bottom: 0;"></div>
+          </div>
+        </div>
+        <div class="grid-2" id="c2-opts"></div>
+        <div class="feedback" id="c2-fb"></div>
+        <div class="footer-nav">
+          <button class="btn" onclick="stepC2(-1)">Previous</button>
+          <button class="btn primary" onclick="stepC2(1)">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CASE 3: 6-LOCK CUMULATIVE VAULT (Lessons 1-6 Full Review) -->
+    <section class="panel" id="case-2">
+      <span class="tag">Case 3 · Cumulative Master Lock</span>
+      <h2>Crack All 6 Locks (Lessons 1–6 Review)</h2>
+      <p class="sub">Every lock tests a different skill from the very beginning: objects, family, <em>Have you got...?</em>, routines, and <em>likes / doesn't like</em>!</p>
+      <div class="example-banner">
+        <strong>Rule Reminder:</strong> <code>Have you got...?</code> → <strong>Yes, I have.</strong> / <strong>No, I don't.</strong> &nbsp;|&nbsp; <code>Does she like...?</code> → <strong>Yes, she does.</strong> / <strong>No, she doesn't.</strong>
+      </div>
+      <div class="stage-box">
+        <div class="vault-grid" id="c3-pins"></div>
+        <div class="visual-flex">
+          <img id="c3-img" src="images/red_pencil.jpg" alt="Vault clue" />
+          <div style="flex: 1; min-width: 230px;">
+            <div id="c3-step" style="color: var(--gold); font-weight: 800; margin-bottom: 4px;">Lock 1 of 6</div>
+            <p id="c3-q" style="font-size: 1.08rem; font-weight: 800;"></p>
+          </div>
+        </div>
+        <div class="grid-2" id="c3-opts"></div>
+        <div class="feedback" id="c3-fb"></div>
+        <div class="footer-nav">
+          <button class="btn" onclick="stepC3(-1)">Previous Lock</button>
+          <button class="btn primary" onclick="stepC3(1)">Next Lock</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CASE 4: DIALOGUE SNIPER -->
+    <section class="panel" id="case-3">
+      <span class="tag">Case 4 · Conversation Precision</span>
+      <h2>Dialogue Sniper: Pick the Exact Reply!</h2>
+      <p class="sub">Read both lines of the chat and fire the only grammatically natural reply.</p>
+      <div class="example-banner">
+        <strong>Solved Example:</strong> A: <code>"Does your cousin like football?"</code> → B: <strong>"Yes, he does."</strong>
+      </div>
+      <div class="stage-box">
+        <div id="c4-step" style="color: var(--gold); font-weight: 800; margin-bottom: 8px;">Chat 1 of 4</div>
+        <div class="clue-card" id="c4-chat"></div>
+        <div class="grid-2" id="c4-opts"></div>
+        <div class="feedback" id="c4-fb"></div>
+        <div class="footer-nav">
+          <button class="btn" onclick="stepC4(-1)">Previous Chat</button>
+          <button class="btn primary" onclick="stepC4(1)">Next Chat</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CASE 5: TRUTH OR BLUFF? -->
+    <section class="panel" id="case-4">
+      <span class="tag">Case 5 · Fact &amp; Grammar Radar</span>
+      <h2>Truth or Bluff?</h2>
+      <p class="sub">Check BOTH the story facts AND the English grammar. If anything is wrong, hit <strong>BLUFF!</strong></p>
+      <div class="example-banner">
+        <strong>Solved Example:</strong> <code>"Violet likes reading."</code> → <strong>TRUTH</strong> &nbsp;|&nbsp; <code>"Dash don't like homework."</code> → <strong>BLUFF</strong> (grammar error!)
+      </div>
+      <div class="stage-box">
+        <div id="c5-step" style="color: var(--gold); font-weight: 800; margin-bottom: 8px;">Statement 1 of 5</div>
+        <div class="clue-card" id="c5-stmt" style="font-size: 1.15rem; font-weight: 800; text-align: center; color: var(--gold);"></div>
+        <div class="bluff-row">
+          <button class="bluff-btn true-b" onclick="checkC5(true)">✓ TRUTH</button>
+          <button class="bluff-btn false-b" onclick="checkC5(false)">✗ BLUFF</button>
+        </div>
+        <div class="feedback" id="c5-fb"></div>
+        <div class="footer-nav">
+          <button class="btn" onclick="stepC5(-1)">Previous</button>
+          <button class="btn primary" onclick="stepC5(1)">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CASE 6: SECRET AGENT DOSSIER -->
+    <section class="panel" id="case-5">
+      <span class="tag">Case 6 · Final Field Report</span>
+      <h2>Agent Thomaz's Intelligence Dossier</h2>
+      <p class="sub">Write 4 complete sentences combining 1st person (<em>I</em>) and 3rd person (<em>The teacher / My cousin / My uncle / My aunt</em>).</p>
+      <div class="example-banner">
+        <strong>Solved Example:</strong> <code>I like video games.</code> · <code>The teacher likes pizza.</code> · <code>My cousin Lucas doesn't like broccoli.</code>
+      </div>
+      <div class="stage-box">
+        <div style="display: grid; gap: 12px; margin-bottom: 14px;">
+          <div>
+            <label style="display: block; font-weight: 800; color: var(--cyan); margin-bottom: 4px;">1. About YOU (I like... / I don't like...):</label>
+            <input class="text-input" id="f-1" placeholder="I like..." />
+          </div>
+          <div>
+            <label style="display: block; font-weight: 800; color: var(--gold); margin-bottom: 4px;">2. About YOUR TEACHER (The teacher likes... / doesn't like...):</label>
+            <input class="text-input" id="f-2" placeholder="The teacher likes..." />
+          </div>
+          <div>
+            <label style="display: block; font-weight: 800; color: var(--gold); margin-bottom: 4px;">3. About YOUR COUSIN (My cousin [Name] likes...):</label>
+            <input class="text-input" id="f-3" placeholder="My cousin ... likes..." />
+          </div>
+          <div>
+            <label style="display: block; font-weight: 800; color: var(--gold); margin-bottom: 4px;">4. About YOUR UNCLE or AUNT (My uncle/aunt [Name] doesn't like...):</label>
+            <input class="text-input" id="f-4" placeholder="My uncle/aunt ... doesn't like..." />
+          </div>
+        </div>
+        <button class="btn gold" onclick="submitDossier()">Transmit Final Dossier (+50 XP)</button>
+        <div class="feedback" id="c6-fb"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Discrete Teacher Log -->
+  <button class="stealth-trigger" type="button" onclick="toggleDrawer()" aria-label="Log">· · ·</button>
+  <aside class="teacher-drawer" id="teacher-drawer">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+      <strong style="color: var(--cyan);">Homework 6 Log (Thomaz)</strong>
+      <button class="btn" style="padding: 2px 8px; font-size: 0.74rem;" onclick="toggleDrawer()">X</button>
+    </div>
+    <ul class="log-list" id="log-list"></ul>
+  </aside>
+
+  <script>
+    const STORAGE_KEY = "thomaz_hw6_detective_v1";
+    const state = {
+      xp: 0,
+      streak: 0,
+      solved: [],
+      clearedCases: [],
+      logs: []
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved) Object.assign(state, saved);
+    } catch (_) {}
+
+    function persist() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function logMsg(text) {
+      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      state.logs.push(`[${time}] ${text}`);
+      renderLogs();
+      persist();
+    }
+
+    function renderLogs() {
+      const ul = document.getElementById("log-list");
+      ul.innerHTML = "";
+      state.logs.slice().reverse().forEach(entry => {
+        const li = document.createElement("li");
+        li.textContent = entry;
+        ul.appendChild(li);
+      });
+    }
+
+    function toggleDrawer() {
+      document.getElementById("teacher-drawer").classList.toggle("open");
+    }
+
+    function openCase(idx) {
+      document.querySelectorAll(".panel").forEach((p, i) => p.classList.toggle("active", i === idx));
+      document.querySelectorAll(".tab-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+    }
+
+    function updateHud() {
+      document.getElementById("xp-val").textContent = `${state.xp} XP`;
+      document.getElementById("streak-val").textContent = `${state.streak}🔥`;
+      document.getElementById("cases-val").textContent = `${state.clearedCases.length} / 6`;
+      document.getElementById("xp-fill").style.width = `${Math.min(100, Math.round((state.clearedCases.length / 6) * 100))}%`;
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const cIdx = Number(btn.dataset.c);
+        btn.classList.toggle("cleared", state.clearedCases.includes(cIdx));
+      });
+      renderC3Pins();
+    }
+
+    function award(itemId, baseXp, caseIdx, needed, fbId, msg) {
+      const fb = document.getElementById(fbId);
+      state.streak += 1;
+      let earned = 0;
+      if (!state.solved.includes(itemId)) {
+        state.solved.push(itemId);
+        earned = baseXp + (state.streak >= 3 ? 5 : 0);
+        state.xp += earned;
+        logMsg(`+${earned} XP (${itemId}, streak ${state.streak})`);
+      }
+      fb.textContent = earned > 0 ? `${msg} (+${earned} XP)` : `${msg} (Streak ${state.streak}🔥)`;
+      fb.className = "feedback ok";
+
+      const prefix = `c${caseIdx + 1}-`;
+      const count = state.solved.filter(id => id.startsWith(prefix)).length;
+      if (count >= needed && !state.clearedCases.includes(caseIdx)) {
+        state.clearedCases.push(caseIdx);
+        logMsg(`Case ${caseIdx + 1} solved!`);
+      }
+      updateHud();
+      persist();
+    }
+
+    function penalize(fbId, msg) {
+      state.streak = 0;
+      const fb = document.getElementById(fbId);
+      fb.textContent = msg;
+      fb.className = "feedback bad";
+      updateHud();
+      persist();
+    }
+
+    /* CASE 1: LOGIC GRID DETECTIVE */
+    const c1Data = [
+      {
+        id: "c1-0",
+        clues: [
+          "Clue 1: One Parr family member likes coffee and flying.",
+          "Clue 2: That person doesn't like a messy room.",
+          "Clue 3: This person is the mum."
+        ],
+        q: "Who is this, and what is true?",
+        opts: [
+          "Her name is Helen. She likes coffee and flying.",
+          "His name is Bob. He likes coffee and flying.",
+          "Her name is Violet. She doesn't like coffee."
+        ],
+        correct: 0
+      },
+      {
+        id: "c1-1",
+        clues: [
+          "Clue 1: Dash likes video games.",
+          "Clue 2: Violet doesn't like video games.",
+          "Clue 3: Dash doesn't like homework."
+        ],
+        q: "Does Violet like video games?",
+        opts: [
+          "Yes, she does.",
+          "No, she doesn't.",
+          "No, he doesn't."
+        ],
+        correct: 1
+      },
+      {
+        id: "c1-2",
+        clues: [
+          "Clue 1: Jack-Jack is the baby brother.",
+          "Clue 2: He likes cookies.",
+          "Clue 3: He doesn't like broccoli."
+        ],
+        q: "Which sentence matches Jack-Jack?",
+        opts: [
+          "Jack-Jack don't like broccoli.",
+          "Jack-Jack like cookies.",
+          "Jack-Jack likes cookies, and he doesn't like broccoli."
+        ],
+        correct: 2
+      },
+      {
+        id: "c1-3",
+        clues: [
+          "Clue 1: Bob is the dad.",
+          "Clue 2: He likes burgers and football.",
+          "Clue 3: He doesn't like small cars."
+        ],
+        q: "Does Bob like small cars?",
+        opts: [
+          "No, he doesn't.",
+          "No, I don't.",
+          "Yes, he does."
+        ],
+        correct: 0
+      }
+    ];
+    let c1Idx = 0;
+    function renderC1() {
+      const item = c1Data[c1Idx];
+      document.getElementById("c1-step").textContent = `Clue File ${c1Idx + 1} of ${c1Data.length}`;
+      document.getElementById("c1-clues").innerHTML = "<ul>" + item.clues.map(c => `<li>${c}</li>`).join("") + "</ul>";
+      document.getElementById("c1-q").textContent = item.q;
+      document.getElementById("c1-fb").textContent = "";
+      const box = document.getElementById("c1-opts");
+      box.innerHTML = "";
+      item.opts.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.className = "choice-btn";
+        b.textContent = opt;
+        b.onclick = () => {
+          if (i === item.correct) award(item.id, 15, 0, c1Data.length, "c1-fb", "Deduction verified!");
+          else penalize("c1-fb", "Re-read the clues carefully!");
+        };
+        box.appendChild(b);
+      });
+    }
+    function stepC1(d) { c1Idx = (c1Idx + d + c1Data.length) % c1Data.length; renderC1(); }
+
+    /* CASE 2: PERSPECTIVE SHIFT */
+    const c2Data = [
+      {
+        id: "c2-0",
+        img: "images/dash.jpg",
+        source: '1st Person: <strong>"I like running fast and video games."</strong><br>Shift to <strong>Dash (He)</strong>:',
+        opts: [
+          "Dash likes running fast and video games.",
+          "Dash like running fast and video games.",
+          "Dash doesn't likes running fast and video games."
+        ],
+        correct: 0
+      },
+      {
+        id: "c2-1",
+        img: "images/violet.jpg",
+        source: '1st Person: <strong>"I don\'t like video games."</strong><br>Shift to <strong>Violet (She)</strong>:',
+        opts: [
+          "She don't like video games.",
+          "She doesn't like video games.",
+          "She doesn't likes video games."
+        ],
+        correct: 1
+      },
+      {
+        id: "c2-2",
+        img: "images/bob.jpeg",
+        source: '3rd Person: <strong>"Bob doesn\'t like small cars."</strong><br>Shift to <strong>I (Thomaz)</strong>:',
+        opts: [
+          "I doesn't like small cars.",
+          "I no like small cars.",
+          "I don't like small cars."
+        ],
+        correct: 2
+      },
+      {
+        id: "c2-3",
+        img: "images/helen.jpg",
+        source: 'Question Shift: <strong>"Do you like coffee?"</strong><br>Ask about <strong>Helen (She)</strong>:',
+        opts: [
+          "Does Helen like coffee?",
+          "Do Helen likes coffee?",
+          "Does Helen likes coffee?"
+        ],
+        correct: 0
+      }
+    ];
+    let c2Idx = 0;
+    function renderC2() {
+      const item = c2Data[c2Idx];
+      document.getElementById("c2-img").src = item.img;
+      document.getElementById("c2-step").textContent = `Transform ${c2Idx + 1} of ${c2Data.length}`;
+      document.getElementById("c2-source").innerHTML = item.source;
+      document.getElementById("c2-fb").textContent = "";
+      const box = document.getElementById("c2-opts");
+      box.innerHTML = "";
+      item.opts.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.className = "choice-btn";
+        b.textContent = opt;
+        b.onclick = () => {
+          if (i === item.correct) award(item.id, 15, 1, c2Data.length, "c2-fb", "Perspective shifted!");
+          else penalize("c2-fb", "Check -s and don't / doesn't!");
+        };
+        box.appendChild(b);
+      });
+    }
+    function stepC2(d) { c2Idx = (c2Idx + d + c2Data.length) % c2Data.length; renderC2(); }
+
+    /* CASE 3: 6-LOCK CUMULATIVE VAULT (Lessons 1 to 6) */
+    const c3Data = [
+      {
+        id: "c3-0",
+        label: "Lock 1",
+        img: "images/red_pencil.jpg",
+        q: "Lesson 1 Review — What is this?",
+        opts: ["It's a red pencil.", "His name is Bob.", "Yes, I have."],
+        correct: 0
+      },
+      {
+        id: "c3-1",
+        label: "Lock 2",
+        img: "images/blue_eraser.jpg",
+        q: "Lesson 2 Review — What is this?",
+        opts: ["It's a book.", "It's a blue eraser.", "No, she doesn't."],
+        correct: 1
+      },
+      {
+        id: "c3-2",
+        label: "Lock 3",
+        img: "images/helen.jpg",
+        q: "Lesson 3 Review — Who is this?",
+        opts: ["His name is Dash. He is the brother.", "It's a ruler.", "Her name is Helen. She is the mum."],
+        correct: 2
+      },
+      {
+        id: "c3-3",
+        label: "Lock 4",
+        img: "images/jack_jack.jpg",
+        q: 'Lesson 4 Review — "Have you got a cousin?" (Negative short answer)',
+        opts: ["No, I don't.", "No, I haven't got.", "No, it isn't."],
+        correct: 0
+      },
+      {
+        id: "c3-4",
+        label: "Lock 5",
+        img: "images/dash.jpg",
+        q: "Lesson 5 Review — Choose the correct routine sentence:",
+        opts: ["I no go to school on Sunday.", "I don't go to school on Sunday.", "You not go to school."],
+        correct: 1
+      },
+      {
+        id: "c3-5",
+        label: "Lock 6",
+        img: "images/violet.jpg",
+        q: "Lesson 6 Review — Choose the correct 3rd-person sentence:",
+        opts: ["Violet like reading and music.", "Violet don't like video games.", "Violet likes reading and music."],
+        correct: 2
+      }
+    ];
+    let c3Idx = 0;
+    function renderC3Pins() {
+      const grid = document.getElementById("c3-pins");
+      if (!grid) return;
+      grid.innerHTML = "";
+      c3Data.forEach((item, i) => {
+        const div = document.createElement("div");
+        const isOpen = state.solved.includes(item.id);
+        div.className = "vault-pin" + (isOpen ? " open" : "") + (i === c3Idx ? " current" : "");
+        div.textContent = isOpen ? `🔓 ${item.label}` : `🔒 ${item.label}`;
+        div.style.cursor = "pointer";
+        div.onclick = () => { c3Idx = i; renderC3(); };
+        grid.appendChild(div);
+      });
+    }
+    function renderC3() {
+      const item = c3Data[c3Idx];
+      renderC3Pins();
+      document.getElementById("c3-img").src = item.img;
+      document.getElementById("c3-step").textContent = `${item.label} of ${c3Data.length}`;
+      document.getElementById("c3-q").textContent = item.q;
+      document.getElementById("c3-fb").textContent = "";
+      const box = document.getElementById("c3-opts");
+      box.innerHTML = "";
+      item.opts.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.className = "choice-btn";
+        b.textContent = opt;
+        b.onclick = () => {
+          if (i === item.correct) award(item.id, 10, 2, c3Data.length, "c3-fb", `${item.label} unlocked!`);
+          else penalize("c3-fb", "Lock jammed! Try again.");
+        };
+        box.appendChild(b);
+      });
+    }
+    function stepC3(d) { c3Idx = (c3Idx + d + c3Data.length) % c3Data.length; renderC3(); }
+
+    /* CASE 4: DIALOGUE SNIPER */
+    const c4Data = [
+      {
+        id: "c4-0",
+        chat: '<strong>Thomaz:</strong> "Do you like pizza?"<br><strong>Teacher:</strong> "Yes, I do! What about your cousin?"<br><strong>Thomaz:</strong> "_______"',
+        opts: [
+          "He likes pizza, too!",
+          "He like pizza, too!",
+          "Yes, I have."
+        ],
+        correct: 0
+      },
+      {
+        id: "c4-1",
+        chat: '<strong>Friend:</strong> "Does your aunt like broccoli?"<br><strong>You:</strong> "_______"',
+        opts: [
+          "No, she don't.",
+          "No, she doesn't.",
+          "No, I don't."
+        ],
+        correct: 1
+      },
+      {
+        id: "c4-2",
+        chat: '<strong>Friend:</strong> "Have you got an uncle?"<br><strong>You:</strong> "_______"',
+        opts: [
+          "Yes, he does.",
+          "Yes, it is.",
+          "Yes, I have."
+        ],
+        correct: 2
+      },
+      {
+        id: "c4-3",
+        chat: '<strong>Teacher:</strong> "Do you go to school on Sunday?"<br><strong>Thomaz:</strong> "_______"',
+        opts: [
+          "No, I don't. I don't go to school on Sunday.",
+          "No, he doesn't.",
+          "Yes, I have."
+        ],
+        correct: 0
+      }
+    ];
+    let c4Idx = 0;
+    function renderC4() {
+      const item = c4Data[c4Idx];
+      document.getElementById("c4-step").textContent = `Chat ${c4Idx + 1} of ${c4Data.length}`;
+      document.getElementById("c4-chat").innerHTML = item.chat;
+      document.getElementById("c4-fb").textContent = "";
+      const box = document.getElementById("c4-opts");
+      box.innerHTML = "";
+      item.opts.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.className = "choice-btn";
+        b.textContent = opt;
+        b.onclick = () => {
+          if (i === item.correct) award(item.id, 15, 3, c4Data.length, "c4-fb", "Direct hit!");
+          else penalize("c4-fb", "Check the auxiliary (do / does / have)!");
+        };
+        box.appendChild(b);
+      });
+    }
+    function stepC4(d) { c4Idx = (c4Idx + d + c4Data.length) % c4Data.length; renderC4(); }
+
+    /* CASE 5: TRUTH OR BLUFF? */
+    const c5Data = [
+      { id: "c5-0", stmt: '"Helen likes coffee and flying."', isTrue: true, reason: "True! Both the grammar (Helen likes) and the story fact are right." },
+      { id: "c5-1", stmt: '"Dash don\'t like homework."', isTrue: false, reason: "Bluff! With Dash (he), it must be: Dash doesn't like homework." },
+      { id: "c5-2", stmt: '"Jack-Jack likes broccoli."', isTrue: false, reason: "Bluff! Jack-Jack likes cookies and doesn't like broccoli." },
+      { id: "c5-3", stmt: '"The teacher doesn\'t like broccoli."', isTrue: true, reason: "True! Grammatically clean 3rd-person negative." },
+      { id: "c5-4", stmt: '"Does Violet likes reading?"', isTrue: false, reason: "Bluff! After 'Does', use 'like' without -s: Does Violet like reading?" }
+    ];
+    let c5Idx = 0;
+    function renderC5() {
+      const item = c5Data[c5Idx];
+      document.getElementById("c5-step").textContent = `Statement ${c5Idx + 1} of ${c5Data.length}`;
+      document.getElementById("c5-stmt").textContent = item.stmt;
+      document.getElementById("c5-fb").textContent = "";
+    }
+    function checkC5(pick) {
+      const item = c5Data[c5Idx];
+      if (pick === item.isTrue) award(item.id, 10, 4, c5Data.length, "c5-fb", item.reason);
+      else penalize("c5-fb", `Wrong call! ${item.reason}`);
+    }
+    function stepC5(d) { c5Idx = (c5Idx + d + c5Data.length) % c5Data.length; renderC5(); }
+
+    /* CASE 6: AGENT DOSSIER */
+    function submitDossier() {
+      const s1 = document.getElementById("f-1").value.trim();
+      const s2 = document.getElementById("f-2").value.trim();
+      const s3 = document.getElementById("f-3").value.trim();
+      const s4 = document.getElementById("f-4").value.trim();
+
+      if (!s1 || !s2 || !s3 || !s4) {
+        penalize("c6-fb", "Complete all 4 dossier lines before transmitting!");
+        return;
+      }
+      if (!s3.toLowerCase().includes("likes") || !s4.toLowerCase().includes("doesn't like")) {
+        penalize("c6-fb", 'Check 3rd person: use "likes" in #3 and "doesn\'t like" in #4!');
+        return;
+      }
+      logMsg(`HW6 Dossier: ${s1} | ${s2} | ${s3} | ${s4}`);
+      award("c6-dossier", 50, 5, 1, "c6-fb", "Dossier transmitted! You mastered Lessons 1–6!");
+    }
+
+    renderC1();
+    renderC2();
+    renderC3();
+    renderC4();
+    renderC5();
+    renderLogs();
+    updateHud();
+  </script>
+</body>
+</html>
