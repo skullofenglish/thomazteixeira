@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Homework 7: Sound Radar &amp; Full A1 Arena (Thomaz)</title>
+  <style>
+    :root {
+      --bg: #050914;
+      --card: #10192c;
+      --card-2: #182540;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #fb7185;
+      --accent-2: #38bdf8;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --gold: #facc15;
+      --purple: #a78bfa;
+      --cyan: #2dd4bf;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 75%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 16px 72px;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    /* Top HUD */
+    .hud {
+      background: rgba(16, 25, 44, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: 1.7fr repeat(3, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      position: sticky;
+      top: 8px;
+      z-index: 25;
+      backdrop-filter: blur(8px);
+    }
+
+    .hud h1 {
+      font-size: 1.12rem;
+      color: var(--cyan);
+    }
+
+    .hud p {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .stat-pill {
+      background: var(--card-2);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .stat-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-top: 2px;
+    }
+
+    .sound-toggle {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .xp-track {
+      grid-column: 1 / -1;
+      background: #090f1d;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .xp-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--purple), var(--gold));
+      transition: width 0.3s ease;
+    }
+
+    /* Tabs */
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 11px;
+      padding: 9px 13px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.16s ease;
+    }
+
+    .tab-btn:hover { border-color: var(--cyan); }
+
+    .tab-btn.active {
+      background: var(--cyan);
+      color: #050914;
+      border-color: var(--cyan);
+    }
+
+    .tab-btn.cleared {
+      border-color: var(--ok);
+      box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.35);
+    }
+
+    /* Panels */
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 22px;
+    }
+
+    .panel.active { display: block; }
+
+    .tag {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent-2);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    .panel h2 {
+      font-size: 1.26rem;
+      margin-bottom: 4px;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 14px;
+    }
+
+    .pattern-strip {
+      background: rgba(250, 204, 21, 0.1);
+      border-left: 4px solid var(--gold);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 0.89rem;
+      color: #fef9c3;
+    }
+
+    .pattern-strip strong { color: var(--gold); }
+
+    .stage-box {
+      background: var(--card-2);
+      border-radius: 14px;
+      padding: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .visual-flex {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .visual-flex img {
+      width: 175px;
+      height: 155px;
+      object-fit: contain;
+      object-position: center top;
+      background: #080d18;
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .clue-card {
+      background: #090f1d;
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      line-height: 1.5;
+      font-size: 0.98rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+    }
+
+    .choice-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 11px;
+      padding: 12px 14px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.14s ease;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--cyan);
+      transform: translateY(-1px);
+    }
+
+    .choice-btn.selected {
+      border-color: var(--gold);
+      background: rgba(250, 204, 21, 0.14);
+      color: var(--gold);
+    }
+
+    .audio-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent-2);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .audio-btn:hover {
+      background: rgba(56, 189, 248, 0.28);
+    }
+
+    /* Wheel */
+    .wheel-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .wheel-wrap {
+      position: relative;
+      width: 240px;
+      height: 240px;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.5rem;
+      color: var(--gold);
+      z-index: 5;
+      filter: drop-shadow(0 2px 4px #000);
+    }
+
+    .wheel-disc {
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      border: 5px solid var(--gold);
+      background: conic-gradient(
+        #0284c7 0deg 60deg,
+        #7c3aed 60deg 120deg,
+        #059669 120deg 180deg,
+        #db2777 180deg 240deg,
+        #d97706 240deg 300deg,
+        #2563eb 300deg 360deg
+      );
+      transition: transform 2.2s cubic-bezier(0.17, 0.67, 0.18, 0.99);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .wheel-core {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: #090f1d;
+      border: 3px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.85rem;
+      color: var(--gold);
+    }
+
+    /* Overclock */
+    .timer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #090f1d;
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+
+    .timer-num {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--accent);
+    }
+
+    .text-input {
+      width: 100%;
+      background: #090f1d;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--cyan);
+    }
+
+    .feedback {
+      min-height: 26px;
+      font-weight: 800;
+      margin-top: 12px;
+      font-size: 0.95rem;
+    }
+
+    .ok { color: var(--ok); }
+    .bad { color: var(--bad); }
+
+    .footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 10px 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn:hover { border-color: var(--cyan); }
+
+    .btn.primary {
+      background: var(--cyan);
+      color: #050914;
+      border: none;
+    }
+
+    .btn.gold {
+      background: var(--gold);
+      color: #050914;
+      border: none;
+    }
+
+    /* Discrete Teacher Trigger */
+    .stealth-trigger {
+      position: fixed;
+      right: 10px;
+      bottom: 8px;
+      background: transparent;
+      border: none;
+      color: rgba(203, 213, 225, 0.18);
+      font-size: 14px;
+      letter-spacing: 2px;
+      cursor: pointer;
+      z-index: 90;
+      padding: 4px 6px;
+    }
+
+    .teacher-drawer {
+      display: none;
+      position: fixed;
+      right: 14px;
+      bottom: 38px;
+      width: 350px;
+      max-width: calc(100vw - 28px);
+      max-height: 70vh;
+      overflow-y: auto;
+      background: #090f1d;
+      border: 1px solid rgba(45, 212, 191, 0.45);
+      border-radius: 14px;
+      padding: 14px;
+      z-index: 95;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
+      font-size: 0.82rem;
+    }
+
+    .teacher-drawer.open { display: block; }
+
+    .log-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .log-list li {
+      background: #10192c;
+      padding: 6px 8px;
+      border-radius: 6px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 820px) {
+      .hud { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top HUD -->
+    <header class="hud">
+      <div>
+        <h1>Homework 7 · Sound Radar &amp; Full A1 Arena</h1>
+        <p>Agent: <strong>Thomaz</strong> (A1) · <em>Do you have...?</em> + <em>Have you got...?</em> + Full Review</p>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-label">Agent XP</div>
+        <div class="stat-val" id="xp-val">0 XP</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-label">Combo</div>
+        <div class="stat-val" id="streak-val">0🔥</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-label">Missions</div>
+        <div class="stat-val" id="cases-val">0 / 6</div>
+      </div>
+      <button class="sound-toggle" id="sfx-btn" type="button" onclick="toggleSfx()">🔊 SFX: ON</button>
+      <div class="xp-track">
+        <div class="xp-fill" id="xp-fill"></div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-m="0" onclick="openMission(0)">1. Audio Radar</button>
+      <button class="tab-btn" data-m="1" onclick="openMission(1)">2. Signal Jammer</button>
+      <button class="tab-btn" data-m="2" onclick="openMission(2)">3. Spin &amp; Speak</button>
+      <button class="tab-btn" data-m="3" onclick="openMission(3)">4. 2-Step Chain</button>
+      <button class="tab-btn" data-m="4" onclick="openMission(4)">5. Overclock Blitz</button>
+      <button class="tab-btn" data-m="5" onclick="openMission(5)">6. Field Briefing</button>
+    </nav>
+
+    <!-- MISSION 1: AUDIO & VISUAL RADAR -->
+    <section class="panel active" id="mission-0">
+      <span class="tag">Mission 1 · Sound &amp; Visual Radar</span>
+      <h2>Listen, Match &amp; Speak!</h2>
+      <p class="sub">Tap <strong>Listen Clue</strong> to hear the audio signal, check the picture, and pick the matching line.</p>
+      <div class="pattern-strip">
+        <strong>Two ways to ask about possession:</strong> <code>Have you got...?</code> (Yes, I have / No, I don't) &nbsp;|&nbsp; <code>Do you have...?</code> (Yes, I do / No, I don't)
+      </div>
+      <div class="stage-box">
+        <div class="visual-flex">
+          <img id="m1-img" src="images/bob.jpeg" alt="Target" />
+          <div style="flex: 1; min-width: 230px;">
+            <div id="m1-step" style="color: var(--gold); font-weight: 800; margin-bottom: 4px;">Signal 1 of 5</div>
+            <p id="m1-prompt" style="font-size: 1.05rem; font-weight: 800;"></p>
+            <button class="audio-btn" type="button" onclick="speakM1()">🔊 Listen Clue</button>
+          </div>
+        </div>
+        <div class="grid-2" id="m1-opts"></div>
+        <div class="feedback" id="m1-fb"></div>
+        <div class="footer-nav">
+          <button class="btn" onclick="stepM1(-1)">Previous Signal</button>
+          <button class="btn primary" onclick="stepM1(1)">Next Signal</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MISSION 2: SIGNAL JAMMER (ODD ONE OUT) -->
+    <section class="panel" id="mission-1">
+      <span class="tag">Mission 2 · Pattern Breaker</span>
+      <h2>Signal Jammer: Spot the Odd One Out!</h2>
+      <p class="sub">Three lines follow natural English patterns. ONE line breaks the pattern — jam it!</p>
+      <div class="pattern-strip">
+        <strong>Watch out:</strong> <code>I don't have...</code> / <code>He doesn't like...</code> / <code>Do you have...?</code> / <code>Does she like...?</code>
+      </div>
+      <div class="stage-box">
+        <div id="m2-step" style="color: var(--gold); font-weight: 800; margin-bottom: 6px;">Frequency 1 of 5</div>
+        <div class="clue-card" id="m2-title" style="font-weight: 800; color: var(--accent-2);"></div>
+        <div class="grid-2" id="m2-opts"></div>
+        <div class="feedback" id="m2-fb"></div>
+        <div class="footer-nav">
+          <button class="btn" onclick="stepM2(-1)">Previous</button>
+          <button class="btn primary" onclick="stepM2(1)">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MISSION 3: SPIN & SPEAK SIMULATOR -->
+    <section class="panel" id="mission-2">
+      <span class="tag">Mission 3 · Interactive Wheel</span>
+      <h2>Spin &amp; Speak Challenge</h2>
+      <p class="sub">Spin the wheel, read the prompt out loud, say your answer out loud, and lock in the right target!</p>
+      <div class="stage-box">
+        <div class="wheel-stage">
+          <div class="wheel-wrap">
+            <div class="wheel-pointer">▼</div>
+            <div class="wheel-disc" id="wheel-disc">
+              <div class="wheel-core">SPIN</div>
+            </div>
+          </div>
+          <button class="btn gold" type="button" onclick="spinWheel()">🎡 Spin Target Wheel</button>
+        </div>
+        <div class="clue-card" id="wheel-card" style="text-align: center;">
+          Hit <strong>Spin Target Wheel</strong> to get your speaking challenge!
+        </div>
+        <div class="grid-2" id="wheel-opts"></div>
+        <div class="feedback" id="m3-fb"></div>
+      </div>
+    </section>
+
+    <!-- MISSION 4: 2-STEP CHAIN REACTION -->
+    <section class="panel" id="mission-3">
+      <span class="tag">Mission 4 · Double Combo</span>
+      <h2>2-Step Chain Reaction</h2>
+      <p class="sub">Lock Step A (the question starter) AND Step B (the matching reply) together to trigger the combo!</p>
+      <div class="stage-box">
+        <div class="visual-flex">
+          <img id="m4-img" src="images/helen.jpg" alt="Chain clue" />
+          <div style="flex: 1; min-width: 230px;">
+            <div id="m4-step" style="color: var(--gold); font-weight: 800; margin-bottom: 4px;">Chain 1 of 4</div>
+            <p id="m4-context" style="font-size: 1.05rem; font-weight: 800;"></p>
+          </div>
+        </div>
+        <div style="margin-bottom: 12px;">
+          <div style="font-weight: 800; color: var(--cyan); margin-bottom: 6px;">Step A — Pick the Question:</div>
+          <div class="grid-3" id="m4-partA"></div>
+        </div>
+        <div style="margin-bottom: 12px;">
+          <div style="font-weight: 800; color: var(--gold); margin-bottom: 6px;">Step B — Pick the Matching Answer:</div>
+          <div class="grid-3" id="m4-partB"></div>
+        </div>
+        <button class="btn primary" type="button" onclick="verifyChain()">Fire Chain Combo</button>
+        <div class="feedback" id="m4-fb"></div>
+        <div class="footer-nav">
+          <button class="btn" onclick="stepM4(-1)">Previous Chain</button>
+          <button class="btn primary" onclick="stepM4(1)">Next Chain</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MISSION 5: OVERCLOCK BLITZ (OPTIONAL TIMER) -->
+    <section class="panel" id="mission-4">
+      <span class="tag">Mission 5 · Rapid Reflexes</span>
+      <h2>Overclock Speed Blitz</h2>
+      <p class="sub">Play at your own pace OR start the 45-second Overclock Timer for extra adrenaline!</p>
+      <div class="stage-box">
+        <div class="timer-bar">
+          <div>
+            <span style="font-weight: 800; color: var(--muted);">Overclock Clock: </span>
+            <span class="timer-num" id="blitz-clock">45s</span>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn primary" type="button" onclick="startBlitzTimer()">⚡ Start 45s Blitz</button>
+            <button class="btn" type="button" onclick="resetBlitzTimer()">Reset</button>
+          </div>
+        </div>
+        <div id="m5-step" style="color: var(--gold); font-weight: 800; margin-bottom: 6px;">Blitz 1 of 6</div>
+        <div class="clue-card" id="m5-q" style="font-size: 1.12rem; font-weight: 800; text-align: center;"></div>
+        <div class="grid-2" id="m5-opts"></div>
+        <div class="feedback" id="m5-fb"></div>
+        <div class="footer-nav">
+          <button class="btn" onclick="stepM5(-1)">Previous</button>
+          <button class="btn primary" onclick="stepM5(1)">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MISSION 6: FIELD BRIEFING LOG -->
+    <section class="panel" id="mission-5">
+      <span class="tag">Mission 6 · Final Transmission</span>
+      <h2>Agent Thomaz's Field Briefing</h2>
+      <p class="sub">Write 4 real sentences combining everything you mastered, then read them out loud!</p>
+      <div class="stage-box">
+        <div style="display: grid; gap: 12px; margin-bottom: 14px;">
+          <div>
+            <label style="display: block; font-weight: 800; color: var(--cyan); margin-bottom: 4px;">1. Possession (I have... / I don't have...):</label>
+            <input class="text-input" id="b-1" placeholder="Example: I have a blue eraser, and I don't have a dog." />
+          </div>
+          <div>
+            <label style="display: block; font-weight: 800; color: var(--cyan); margin-bottom: 4px;">2. Question for the Teacher (Do you have...? or Do you like...?):</label>
+            <input class="text-input" id="b-2" placeholder="Example: Do you have a cousin?" />
+          </div>
+          <div>
+            <label style="display: block; font-weight: 800; color: var(--gold); margin-bottom: 4px;">3. 3rd-Person Report (The teacher likes... / doesn't like...):</label>
+            <input class="text-input" id="b-3" placeholder="Example: The teacher likes pizza and doesn't like broccoli." />
+          </div>
+          <div>
+            <label style="display: block; font-weight: 800; color: var(--gold); margin-bottom: 4px;">4. Family Comparison (My cousin [Name] likes...):</label>
+            <input class="text-input" id="b-4" placeholder="Example: My cousin Lucas likes video games." />
+          </div>
+        </div>
+        <button class="btn gold" type="button" onclick="transmitBriefing()">Transmit Field Briefing (+50 XP)</button>
+        <div class="feedback" id="m6-fb"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Discrete Teacher Log -->
+  <button class="stealth-trigger" type="button" onclick="toggleDrawer()" aria-label="Log">· · ·</button>
+  <aside class="teacher-drawer" id="teacher-drawer">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+      <strong style="color: var(--cyan);">Homework 7 Log (Thomaz)</strong>
+      <button class="btn" style="padding: 2px 8px; font-size: 0.74rem;" onclick="toggleDrawer()">X</button>
+    </div>
+    <ul class="log-list" id="log-list"></ul>
+  </aside>
+
+  <script>
+    const STORAGE_KEY = "thomaz_hw7_sound_arena_v1";
+    const state = {
+      xp: 0,
+      streak: 0,
+      sfx: true,
+      solved: [],
+      clearedMissions: [],
+      logs: []
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved) Object.assign(state, saved);
+    } catch (_) {}
+
+    function persist() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function logMsg(text) {
+      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      state.logs.push(`[${time}] ${text}`);
+      renderLogs();
+      persist();
+    }
+
+    function renderLogs() {
+      const ul = document.getElementById("log-list");
+      ul.innerHTML = "";
+      state.logs.slice().reverse().forEach(entry => {
+        const li = document.createElement("li");
+        li.textContent = entry;
+        ul.appendChild(li);
+      });
+    }
+
+    function toggleDrawer() {
+      document.getElementById("teacher-drawer").classList.toggle("open");
+    }
+
+    /* Web Audio API Sound Effects */
+    let audioCtx = null;
+    function playTone(type) {
+      if (!state.sfx) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === "ok") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(780, now + 0.16);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.23);
+        } else if (type === "bad") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.linearRampToValueAtTime(140, now + 0.2);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === "spin") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(640, now + 0.35);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+          osc.start(now);
+          osc.stop(now + 0.4);
+        }
+      } catch (_) {}
+    }
+
+    function speakText(text) {
+      try {
+        if (!("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "en-US";
+        u.rate = 0.94;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+
+    function toggleSfx() {
+      state.sfx = !state.sfx;
+      document.getElementById("sfx-btn").textContent = state.sfx ? "🔊 SFX: ON" : "🔇 SFX: OFF";
+      persist();
+    }
+
+    function openMission(idx) {
+      document.querySelectorAll(".panel").forEach((p, i) => p.classList.toggle("active", i === idx));
+      document.querySelectorAll(".tab-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+    }
+
+    function updateHud() {
+      document.getElementById("xp-val").textContent = `${state.xp} XP`;
+      document.getElementById("streak-val").textContent = `${state.streak}🔥`;
+      document.getElementById("cases-val").textContent = `${state.clearedMissions.length} / 6`;
+      document.getElementById("xp-fill").style.width = `${Math.min(100, Math.round((state.clearedMissions.length / 6) * 100))}%`;
+      document.getElementById("sfx-btn").textContent = state.sfx ? "🔊 SFX: ON" : "🔇 SFX: OFF";
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const mIdx = Number(btn.dataset.m);
+        btn.classList.toggle("cleared", state.clearedMissions.includes(mIdx));
+      });
+    }
+
+    function award(itemId, baseXp, mIdx, needed, fbId, msg) {
+      playTone("ok");
+      const fb = document.getElementById(fbId);
+      state.streak += 1;
+      let earned = 0;
+      if (!state.solved.includes(itemId)) {
+        state.solved.push(itemId);
+        earned = baseXp + (state.streak >= 3 ? 5 : 0);
+        state.xp += earned;
+        logMsg(`+${earned} XP (${itemId}, streak ${state.streak})`);
+      }
+      fb.textContent = earned > 0 ? `${msg} (+${earned} XP)` : `${msg} (Combo ${state.streak}🔥)`;
+      fb.className = "feedback ok";
+
+      const prefix = `m${mIdx + 1}-`;
+      const count = state.solved.filter(id => id.startsWith(prefix)).length;
+      if (count >= needed && !state.clearedMissions.includes(mIdx)) {
+        state.clearedMissions.push(mIdx);
+        logMsg(`Mission ${mIdx + 1} cleared!`);
+      }
+      updateHud();
+      persist();
+    }
+
+    function penalize(fbId, msg) {
+      playTone("bad");
+      state.streak = 0;
+      const fb = document.getElementById(fbId);
+      fb.textContent = msg;
+      fb.className = "feedback bad";
+      updateHud();
+      persist();
+    }
+
+    /* MISSION 1: AUDIO & VISUAL RADAR */
+    const m1Data = [
+      {
+        id: "m1-0",
+        img: "images/red_pencil.jpg",
+        audio: "Do you have a red pencil? Yes, I do.",
+        prompt: "Listen to the signal and pick the exact question + answer:",
+        opts: [
+          "Do you have a red pencil? — Yes, I do.",
+          "Does you have a red pencil? — Yes, he does.",
+          "Have you got a blue eraser? — No, I don't."
+        ],
+        correct: 0
+      },
+      {
+        id: "m1-1",
+        img: "images/dash.jpg",
+        audio: "Dash is the brother. He likes video games, and he doesn't like homework.",
+        prompt: "Which statement matches the audio signal?",
+        opts: [
+          "Dash likes homework.",
+          "Dash likes video games, and he doesn't like homework.",
+          "Dash don't like video games."
+        ],
+        correct: 1
+      },
+      {
+        id: "m1-2",
+        img: "images/blue_eraser.jpg",
+        audio: "Have you got a blue eraser? No, I don't.",
+        prompt: "Pick the exact dialogue from the audio:",
+        opts: [
+          "Do you like a blue eraser? — Yes, I have.",
+          "Have you got a red pencil? — Yes, I do.",
+          "Have you got a blue eraser? — No, I don't."
+        ],
+        correct: 2
+      },
+      {
+        id: "m1-3",
+        img: "images/violet.jpg",
+        audio: "Does Violet like video games? No, she doesn't.",
+        prompt: "Pick the exact question + short answer:",
+        opts: [
+          "Does Violet like video games? — No, she doesn't.",
+          "Do Violet likes video games? — No, she don't.",
+          "Does Helen like coffee? — Yes, she does."
+        ],
+        correct: 0
+      },
+      {
+        id: "m1-4",
+        img: "images/jack_jack.jpg",
+        audio: "Do you have a cousin? Yes, I do. My cousin likes football.",
+        prompt: "Pick the matching report:",
+        opts: [
+          "My cousin don't like football.",
+          "Do you have a cousin? Yes, I do. My cousin likes football.",
+          "Have you got broccoli? Yes, I have."
+        ],
+        correct: 1
+      }
+    ];
+    let m1Idx = 0;
+    function renderM1() {
+      const item = m1Data[m1Idx];
+      document.getElementById("m1-img").src = item.img;
+      document.getElementById("m1-step").textContent = `Signal ${m1Idx + 1} of ${m1Data.length}`;
+      document.getElementById("m1-prompt").textContent = item.prompt;
+      document.getElementById("m1-fb").textContent = "";
+      const box = document.getElementById("m1-opts");
+      box.innerHTML = "";
+      item.opts.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.className = "choice-btn";
+        b.textContent = opt;
+        b.onclick = () => {
+          if (i === item.correct) award(item.id, 15, 0, m1Data.length, "m1-fb", "Signal locked!");
+          else penalize("m1-fb", "Tap Listen Clue again and compare carefully!");
+        };
+        box.appendChild(b);
+      });
+    }
+    function speakM1() { speakText(m1Data[m1Idx].audio); }
+    function stepM1(d) { m1Idx = (m1Idx + d + m1Data.length) % m1Data.length; renderM1(); }
+
+    /* MISSION 2: SIGNAL JAMMER (ODD ONE OUT) */
+    const m2Data = [
+      {
+        id: "m2-0",
+        title: "Find the broken sentence (Odd One Out):",
+        opts: [
+          "Do you have a cousin?",
+          "Have you got a cousin?",
+          "Does you have a cousin?",
+          "I don't have a cousin."
+        ],
+        correct: 2,
+        why: '"Does you have..." is broken! Use "Do you have..."'
+      },
+      {
+        id: "m2-1",
+        title: "Find the broken 3rd-person line:",
+        opts: [
+          "Helen likes coffee.",
+          "Bob doesn't like small cars.",
+          "The teacher likes pizza.",
+          "Dash don't like homework."
+        ],
+        correct: 3,
+        why: '"Dash don\'t like..." is broken! Use "Dash doesn\'t like..."'
+      },
+      {
+        id: "m2-2",
+        title: "Find the mismatched short answer:",
+        opts: [
+          "Do you have a bike? — Yes, I do.",
+          "Have you got a pencil? — Yes, I have.",
+          "Does she like music? — Yes, she does.",
+          "Do you have a brother? — Yes, he does."
+        ],
+        correct: 3,
+        why: '"Do you have...?" is answered with "Yes, I do." / "No, I don\'t."'
+      },
+      {
+        id: "m2-3",
+        title: "Find the broken routine / preference sentence:",
+        opts: [
+          "I don't go to school on Sunday.",
+          "I doesn't like broccoli.",
+          "Violet likes reading.",
+          "Jack-Jack likes cookies."
+        ],
+        correct: 1,
+        why: 'With "I", use "I don\'t like broccoli."'
+      },
+      {
+        id: "m2-4",
+        title: "Find the broken question:",
+        opts: [
+          "Does Bob likes burgers?",
+          "Does Bob like burgers?",
+          "Do you like football?",
+          "Do you have video games?"
+        ],
+        correct: 0,
+        why: 'After "Does", drop the -s: "Does Bob like burgers?"'
+      }
+    ];
+    let m2Idx = 0;
+    function renderM2() {
+      const item = m2Data[m2Idx];
+      document.getElementById("m2-step").textContent = `Frequency ${m2Idx + 1} of ${m2Data.length}`;
+      document.getElementById("m2-title").textContent = item.title;
+      document.getElementById("m2-fb").textContent = "";
+      const box = document.getElementById("m2-opts");
+      box.innerHTML = "";
+      item.opts.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.className = "choice-btn";
+        b.textContent = opt;
+        b.onclick = () => {
+          if (i === item.correct) award(item.id, 15, 1, m2Data.length, "m2-fb", `Jammed! ${item.why}`);
+          else penalize("m2-fb", "That one is valid English! Find the broken one.");
+        };
+        box.appendChild(b);
+      });
+    }
+    function stepM2(d) { m2Idx = (m2Idx + d + m2Data.length) % m2Data.length; renderM2(); }
+
+    /* MISSION 3: SPIN & SPEAK SIMULATOR */
+    const wheelSlices = [
+      {
+        id: "m3-0",
+        label: "A Cousin",
+        task: 'Ask a friend if they have a cousin using "Do you have...?"',
+        opts: ["Do you have a cousin?", "Does you have a cousin?", "Have you got like a cousin?"],
+        correct: 0
+      },
+      {
+        id: "m3-1",
+        label: "Video Games",
+        task: 'Say in 3rd person that Dash likes video games:',
+        opts: ["Dash like video games.", "Dash likes video games.", "Dash doesn't likes video games."],
+        correct: 1
+      },
+      {
+        id: "m3-2",
+        label: "A Blue Eraser",
+        task: 'Answer negatively to "Do you have a blue eraser?"',
+        opts: ["No, I doesn't.", "No, he don't.", "No, I don't."],
+        correct: 2
+      },
+      {
+        id: "m3-3",
+        label: "Coffee",
+        task: 'Ask if Helen likes coffee:',
+        opts: ["Does Helen like coffee?", "Do Helen likes coffee?", "Does Helen likes coffee?"],
+        correct: 0
+      },
+      {
+        id: "m3-4",
+        label: "School on Sunday",
+        task: 'Say you do NOT go to school on Sunday:',
+        opts: ["I doesn't go to school on Sunday.", "I don't go to school on Sunday.", "I no go to school on Sunday."],
+        correct: 1
+      },
+      {
+        id: "m3-5",
+        label: "The Teacher + Pizza",
+        task: 'Report in 3rd person that the teacher likes pizza:',
+        opts: ["The teacher like pizza.", "The teacher do like pizza.", "The teacher likes pizza."],
+        correct: 2
+      }
+    ];
+    let wheelAngle = 0;
+    let activeSlice = null;
+
+    function spinWheel() {
+      playTone("spin");
+      const pick = Math.floor(Math.random() * wheelSlices.length);
+      wheelAngle += 720 + pick * 60 + 25;
+      document.getElementById("wheel-disc").style.transform = `rotate(${wheelAngle}deg)`;
+      activeSlice = wheelSlices[pick];
+
+      setTimeout(() => {
+        const card = document.getElementById("wheel-card");
+        card.innerHTML = `<div style="color: var(--gold); font-weight: 900; margin-bottom: 4px;">Target: ${activeSlice.label}</div><div>${activeSlice.task}</div>`;
+        document.getElementById("m3-fb").textContent = "";
+        const box = document.getElementById("wheel-opts");
+        box.innerHTML = "";
+        activeSlice.opts.forEach((opt, i) => {
+          const b = document.createElement("button");
+          b.className = "choice-btn";
+          b.textContent = opt;
+          b.onclick = () => {
+            if (i === activeSlice.correct) {
+              speakText(opt);
+              award(activeSlice.id, 15, 2, 4, "m3-fb", "Say it out loud too! Target complete!");
+            } else {
+              penalize("m3-fb", "Try again — check 1st vs 3rd person!");
+            }
+          };
+          box.appendChild(b);
+        });
+      }, 650);
+    }
+
+    /* MISSION 4: 2-STEP CHAIN REACTION */
+    const m4Data = [
+      {
+        id: "m4-0",
+        img: "images/helen.jpg",
+        context: "Ask about Helen + coffee (👍 YES):",
+        partA: ["Do Helen like coffee?", "Does Helen like coffee?", "Does Helen likes coffee?"],
+        correctA: 1,
+        partB: ["Yes, she does.", "Yes, I do.", "Yes, he does."],
+        correctB: 0
+      },
+      {
+        id: "m4-1",
+        img: "images/red_pencil.jpg",
+        context: 'Ask YOU about a pencil using "Do you have...?" (👍 YES):',
+        partA: ["Do you have a pencil?", "Does you have a pencil?", "Have you do a pencil?"],
+        correctA: 0,
+        partB: ["Yes, I have got.", "Yes, he does.", "Yes, I do."],
+        correctB: 2
+      },
+      {
+        id: "m4-2",
+        img: "images/dash.jpg",
+        context: "Ask about Dash + homework (👎 NO):",
+        partA: ["Do Dash like homework?", "Does Dash like homework?", "Is Dash like homework?"],
+        correctA: 1,
+        partB: ["No, he don't.", "No, I don't.", "No, he doesn't."],
+        correctB: 2
+      },
+      {
+        id: "m4-3",
+        img: "images/jack_jack.jpg",
+        context: 'Ask YOU about a sister using "Have you got...?" (👎 NO):',
+        partA: ["Have you got a sister?", "Do you got a sister?", "Has you got a sister?"],
+        correctA: 0,
+        partB: ["No, she doesn't.", "No, I don't.", "No, haven't."],
+        correctB: 1
+      }
+    ];
+    let m4Idx = 0;
+    let pickA = null;
+    let pickB = null;
+
+    function renderM4() {
+      const item = m4Data[m4Idx];
+      pickA = null;
+      pickB = null;
+      document.getElementById("m4-img").src = item.img;
+      document.getElementById("m4-step").textContent = `Chain ${m4Idx + 1} of ${m4Data.length}`;
+      document.getElementById("m4-context").textContent = item.context;
+      document.getElementById("m4-fb").textContent = "";
+
+      const boxA = document.getElementById("m4-partA");
+      const boxB = document.getElementById("m4-partB");
+      boxA.innerHTML = "";
+      boxB.innerHTML = "";
+
+      item.partA.forEach((txt, i) => {
+        const b = document.createElement("button");
+        b.className = "choice-btn";
+        b.textContent = txt;
+        b.onclick = () => {
+          pickA = i;
+          boxA.querySelectorAll(".choice-btn").forEach((btn, idx) => btn.classList.toggle("selected", idx === i));
+        };
+        boxA.appendChild(b);
+      });
+
+      item.partB.forEach((txt, i) => {
+        const b = document.createElement("button");
+        b.className = "choice-btn";
+        b.textContent = txt;
+        b.onclick = () => {
+          pickB = i;
+          boxB.querySelectorAll(".choice-btn").forEach((btn, idx) => btn.classList.toggle("selected", idx === i));
+        };
+        boxB.appendChild(b);
+      });
+    }
+
+    function verifyChain() {
+      const item = m4Data[m4Idx];
+      if (pickA === null || pickB === null) {
+        penalize("m4-fb", "Pick BOTH Step A and Step B first!");
+        return;
+      }
+      if (pickA === item.correctA && pickB === item.correctB) {
+        speakText(`${item.partA[pickA]} ${item.partB[pickB]}`);
+        award(item.id, 20, 3, m4Data.length, "m4-fb", "Chain combo locked!");
+      } else {
+        penalize("m4-fb", "One link in the chain is off — check Step A and Step B!");
+      }
+    }
+    function stepM4(d) { m4Idx = (m4Idx + d + m4Data.length) % m4Data.length; renderM4(); }
+
+    /* MISSION 5: OVERCLOCK BLITZ */
+    const m5Data = [
+      { id: "m5-0", q: '"Do you have a cousin?" → Pick the natural reply:', opts: ["Yes, I do.", "Yes, he does.", "Yes, it is."], correct: 0 },
+      { id: "m5-1", q: '"Who is this?" (Bob) → Pick the best introduction:', opts: ["Her name is Bob.", "His name is Bob. He is the dad.", "It's a red pencil."], correct: 1 },
+      { id: "m5-2", q: '"Violet ___ video games."', opts: ["don't like", "not likes", "doesn't like"], correct: 2 },
+      { id: "m5-3", q: '"Have you got a bike?" → Negative short answer:', opts: ["No, I don't.", "No, I doesn't.", "No, she doesn't."], correct: 0 },
+      { id: "m5-4", q: '"I ___ go to school on Sunday."', opts: ["doesn't", "don't", "am not"], correct: 1 },
+      { id: "m5-5", q: '"Does your cousin like burgers?" → Positive reply:', opts: ["Yes, I do.", "Yes, they does.", "Yes, he does."], correct: 2 }
+    ];
+    let m5Idx = 0;
+    let blitzSecs = 45;
+    let blitzInterval = null;
+
+    function startBlitzTimer() {
+      clearInterval(blitzInterval);
+      blitzSecs = 45;
+      document.getElementById("blitz-clock").textContent = `${blitzSecs}s`;
+      blitzInterval = setInterval(() => {
+        blitzSecs -= 1;
+        document.getElementById("blitz-clock").textContent = `${Math.max(0, blitzSecs)}s`;
+        if (blitzSecs <= 0) {
+          clearInterval(blitzInterval);
+          document.getElementById("m5-fb").textContent = "Time's up! You can still finish any remaining questions.";
+          document.getElementById("m5-fb").className = "feedback";
+        }
+      }, 1000);
+    }
+
+    function resetBlitzTimer() {
+      clearInterval(blitzInterval);
+      blitzSecs = 45;
+      document.getElementById("blitz-clock").textContent = "45s";
+    }
+
+    function renderM5() {
+      const item = m5Data[m5Idx];
+      document.getElementById("m5-step").textContent = `Blitz ${m5Idx + 1} of ${m5Data.length}`;
+      document.getElementById("m5-q").textContent = item.q;
+      document.getElementById("m5-fb").textContent = "";
+      const box = document.getElementById("m5-opts");
+      box.innerHTML = "";
+      item.opts.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.className = "choice-btn";
+        b.textContent = opt;
+        b.onclick = () => {
+          if (i === item.correct) {
+            award(item.id, 10, 4, m5Data.length, "m5-fb", "Lightning hit!");
+            if (m5Idx < m5Data.length - 1) {
+              setTimeout(() => stepM5(1), 450);
+            }
+          } else {
+            penalize("m5-fb", "Miss! Check the subject (I / he / she).");
+          }
+        };
+        box.appendChild(b);
+      });
+    }
+    function stepM5(d) { m5Idx = (m5Idx + d + m5Data.length) % m5Data.length; renderM5(); }
+
+    /* MISSION 6: FIELD BRIEFING */
+    function transmitBriefing() {
+      const b1 = document.getElementById("b-1").value.trim();
+      const b2 = document.getElementById("b-2").value.trim();
+      const b3 = document.getElementById("b-3").value.trim();
+      const b4 = document.getElementById("b-4").value.trim();
+
+      if (!b1 || !b2 || !b3 || !b4) {
+        penalize("m6-fb", "Fill in all 4 briefing lines before transmitting!");
+        return;
+      }
+      if (!b2.includes("?")) {
+        penalize("m6-fb", "Remember the question mark (?) on line 2!");
+        return;
+      }
+      if (!b3.toLowerCase().includes("likes") && !b3.toLowerCase().includes("doesn't like")) {
+        penalize("m6-fb", 'Use 3rd-person "likes" or "doesn\'t like" on line 3!');
+        return;
+      }
+      logMsg(`HW7 Briefing: ${b1} | ${b2} | ${b3} | ${b4}`);
+      award("m6-briefing", 50, 5, 1, "m6-fb", "Field Briefing transmitted! Read all 4 sentences out loud!");
+    }
+
+    renderM1();
+    renderM2();
+    renderM4();
+    renderM5();
+    renderLogs();
+    updateHud();
+  </script>
+</body>
+</html>
